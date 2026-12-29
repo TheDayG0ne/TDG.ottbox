@@ -1,0 +1,93 @@
+###########################################################
+## File containing list of modules to load in the system ##
+##                                                       ##
+###########################################################
+##
+## Syntax is :
+## Mode (29BITS|32BITS|-) | Module file | Node name | Parameters
+-       stos_core.ko            -                   -
+-       stsys_ioctl.ko          stsys_ioctl         -
+-       lxload.ko               lxload              type=video1
+-       lxload.ko               lxload              type=audio1
+-       stclock_core.ko         -                   -
+-       stiprc_core.ko          -                   -
+-       stpower_core.ko         -                   -
+-       stcommon_core.ko        -                   -
+-       stavmem_core.ko         -                   -
+-       stbuffer_core.ko        -                   -
+-       stevt_core.ko           -                   -
+-       stpio_core.ko           -                   -
+-       stpwm_core.ko           -                   -
+-       stblast_core.ko         -                   -
+-       sti2c_core.ko           -                   -
+-       stuart_core.ko          -                   -
+-       stsmart_core.ko         -                   -
+-       stmerge_core.ko         -                   -
+-       stpti4_core.ko          -                   -
+-       sttuner_core.ko         -                   -
+-       stfrontend_core.ko      -                   -
+-       stdenc_core.ko          -                   -
+-       stclkrv_core.ko         -                   -
+-       stgxobj_core.ko         -                   -
+-       stvtg_core.ko           -                   -
+-       stvout_core.ko          -                   -
+-       sthdmi_core.ko          -                   -
+-       stlayer_core.ko         -                   -
+-       stvmix_core.ko          -                   -
+-       stvbi_core.ko           -                   -
+-       stblit_core.ko          -                   -
+-       stfdma_core.ko          -                   -
+-       stinject_core.ko        -                   -
+-       stsubt_core.ko          -                   -
+-       stnet_core.ko           -                   -
+-       embxshell.ko            -                   -
+-       embxloopback.ko         -                   -
+29BITS  embxmailbox.ko          -                   mailbox0=0xFE211000:136:set2 mailbox1=0xFE212000:137:set2
+29BITS  embxshm.ko              -                   mailbox0=TransportVideo0:0:3:0x60000000:0:20:20:0:256:0xA4000000:0x20000000 mailbox1=TransportAudio1:0:5:0x60000000:0:20:20:0:256:0xA4000000:0x20000000
+32BITS  embxmailbox.ko          -                   mailbox0=0xFE211000:136:set2 mailbox1=0xFE212000:137:set2
+32BITS  embxshm.ko              -                   mailbox0=TransportVideo0:0:3:0x00000000:0:20:20:0:256:0x40000000:0x40000000 mailbox1=TransportAudio1:0:5:0x00000000:0:20:20:0:256:0x40000000:0x40000000
+-       mme_host.ko             -                   transport0=TransportVideo0 transport1=TransportAudio1
+-       stvid_core.ko           -                   -
+-       stvin_core.ko           -                   -
+-       staudlx_core.ko         -                   -
+-       stttx_core.ko           -                   -
+-       stcc_core.ko            -                   -
+-       stpccrd_core.ko         -                   -
+-       stkeyscn_core.ko        -                   -
+-       stiprc_ioctl.ko         stiprc_ioctl        -
+-       stpower_ioctl.ko        stpower_ioctl       -
+-       stcommon_ioctl.ko       stcommon_ioctl      -
+-       stevt_ioctl.ko          stevt_ioctl         -
+-       stavmem_ioctl.ko        stavmem_ioctl       -
+-       stbuffer_ioctl.ko       stbuffer_ioctl      -
+-       stmerge_ioctl.ko        stmerge_ioctl       -
+-       stpti4_ioctl.ko         stpti4_ioctl        -
+-       stclkrv_ioctl.ko        stclkrv_ioctl       -
+-       stfdma_ioctl.ko         stfdma_ioctl        -
+-       stinject_ioctl.ko       stinject_ioctl      -
+-       stgxobj_ioctl.ko        stgxobj_ioctl       -
+-       stpio_ioctl.ko          stpio_ioctl         -
+-       stpwm_ioctl.ko          stpwm_ioctl         -
+-       stblast_ioctl.ko        stblast_ioctl       -
+-       sti2c_ioctl.ko          sti2c_ioctl         -
+-       stuart_ioctl.ko         stuart_ioctl        -
+-       stsmart_ioctl.ko        stsmart_ioctl       -
+-       stdenc_ioctl.ko         stdenc_ioctl        -
+-       stvtg_ioctl.ko          stvtg_ioctl         -
+-       stvout_ioctl.ko         stvout_ioctl        -
+-       stlayer_ioctl.ko        stlayer_ioctl       -
+-       stvmix_ioctl.ko         stvmix_ioctl        -
+-       stvbi_ioctl.ko          stvbi_ioctl         -
+-       stblit_ioctl.ko         stblit_ioctl        -
+-       stvid_ioctl.ko          stvid_ioctl         -
+-       stvin_ioctl.ko          stvin_ioctl         -
+-       staudlx_ioctl.ko        staudlx_ioctl       -
+-       stttx_ioctl.ko          stttx_ioctl         -
+-       stcc_ioctl.ko           stcc_ioctl          -
+-       stpccrd_ioctl.ko        stpccrd_ioctl       -
+-       sthdmi_ioctl.ko         sthdmi_ioctl        -
+-       sttuner_ioctl.ko        sttuner_ioctl       -
+-       stfrontend_ioctl.ko     stfrontend_ioctl    -
+-       stnet_ioctl.ko          stnet_ioctl         -
+-       stsubt_ioctl.ko         stsubt_ioctl        -
+-       stkeyscn_ioctl.ko       stkeyscn_ioctl      -

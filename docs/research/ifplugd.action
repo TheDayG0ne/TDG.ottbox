@@ -1,0 +1,29 @@
+#!/bin/sh
+
+IFNAME=$1
+ACTION=$2
+
+. /etc/init.d/init-functions
+. /etc/init.d/network-functions
+
+if [ -z "$IFNAME" ] || [ -z "$ACTION" ] ; then
+	echo "Wrong arguments" > /dev/stderr
+	exit 1
+fi 
+
+
+case "$ACTION" in
+	up) 
+		interface_up
+		exit $?
+		;;
+	down)	
+		interface_down
+		exit $?
+		;;
+    *)	
+		echo "Usage: $0 IFNAME {up|down}"
+		;;
+esac
+
+exit 1

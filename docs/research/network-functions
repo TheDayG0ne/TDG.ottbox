@@ -1,0 +1,244 @@
+# -*-Shell-script-*-
+#
+# functions	This file contains functions to be used by some network
+#		shell scripts in the /etc/init.d directory.
+#
+
+UDHCPC_DAEMON=/sbin/udhcpc
+UDHCPCD_PIDFILE=/var/run/udhcpc-$IFNAME.pid
+UDHCPCD_INFO_PATH=/tmp
+UDHCPCD_INFO=$UDHCPCD_INFO_PATH/dhcp_$IFNAME.info
+
+DEFAULT_ROUTES_FILE="/var/tmp/default_routes"
+
+PPP_TEMP_DIR=/tmp/ppp
+PPPOE_START=/usr/sbin/pppoe-start
+PPPOE_STOP=/usr/sbin/pppoe-stop
+
+# Options: sml7105, sml7105dvb, ps7105, mag200, mag250, vip19x3
+DEVICEID=`awk '{if ($1=="machine") print $3}' /proc/cpuinfo`
+
+#
+# Selects default gateway of default network interface
+#
+select_default_gateway() {
+	local iface=`fw_printenv -n "default_netiface"`
+	if [ -z "$iface" ]; then
+		iface=eth0
+	fi
+
+	local iface_mode=`fw_printenv -q -n "${iface}_mode"`
+	if [ "$iface_mode" == "off" ]; then
+		logger -t "${0##*/}[$$]" -p user.warning "Can not used gateway of disabled interface $iface" 
+		return 1
+	fi
+
+	local iface_gateway=""
+	if [ "$iface_mode" == "manual" ]; then
+		iface_gateway=`fw_printenv -n "${iface}_gateway"`
+	else
+		if [ -e "$UDHCPCD_INFO_PATH/dhcp_${iface}.info" ]; then
+			iface_gateway=`cat $UDHCPCD_INFO_PATH/dhcp_${iface}.info | sed '/^\(export\)* *gateway *= */!d; s///;q' | tr -d '"'`
+		fi
+	fi
+
+	if [ -n "$iface_gateway" ]; then
+		logger -t "${0##*/}[$$]" -p user.info "Setting gateway \"$iface_gateway\" for default interface \"$iface\""
+		if [ "$iface_mode" == "pppoe" ]; then
+			iproute replace default via $iface_gateway
+		else
+			iproute replace default via $iface_gateway dev $iface
+		fi
+	else
+		echo "deleting routes"
+		while route del default ; do : ; done
+	fi
+}
+
+
+interface_up() {
+
+	iface_mode=`fw_printenv -q -n "${IFNAME}_mode"`
+
+	if [ "$iface_mode" == "off" ]; then
+		logger -t "${0##*/}[$$]" -p user.warning "Can not start $IFNAME because it is disabled" 
+		return 1
+	fi
+
+	if [ "$iface_mode" == "manual" ]; then
+		iface_ip=`fw_printenv -n "${IFNAME}_ip"`
+		iface_netmask=`fw_printenv -n "${IFNAME}_netmask"`
+		iface_gateway=`fw_printenv -n "${IFNAME}_gateway"`
+		
+		logger -t "${0##*/}[$$]" -p user.info "Static $IFNAME: ip $iface_ip netmask $iface_netmask gateway $iface_gateway" 
+		
+		/sbin/ifconfig $IFNAME $iface_ip netmask $iface_netmask up
+		if [ "$?" != "0" ]; then
+			logger -t "${0##*/}[$$]" -p user.warning "Failed to initialize $IFNAME with static IP, fallback to DHCP mode ..."
+			iface_mode="dhcp"
+		else
+			select_default_gateway
+			
+			if [ -x "/usr/sbin/generate_resolv_conf.sh" ]; then
+				/usr/sbin/generate_resolv_conf.sh
+			fi
+
+			# Restart ntpd if nameservers list changed
+			[ -x /etc/init.d/ntpd ] && /etc/init.d/ntpd restart
+
+			# Restart front panel clock
+			[ -x /etc/init.d/fpclockd ] && /etc/init.d/fpclockd reload
+
+		fi
+	fi
+
+        if [ "$iface_mode" == "pppoe" -a -x "${PPPOE_START}" ]; then
+		# Bring interface up, ensure no IP-address is assigned
+		ifconfig $IFNAME 0.0.0.0 up
+
+		# export service name (if any) for pppoe-start(8)
+		export SERVICENAME=$( fw_printenv -n "ppp_service" )
+
+		PPP_LOGIN=$( fw_printenv -n "ppp_login" )
+		if [ -n "${PPP_LOGIN}" ]; then
+			# make/update secrets
+			PPP_PASSWORD=$( fw_printenv -n "ppp_password" )
+			mkdir -p ${PPP_TEMP_DIR}
+			# create/update secrets with proper permissions
+			( umask 0077; touch ${PPP_TEMP_DIR}/pap-secrets ${PPP_TEMP_DIR}/chap-secrets )
+			chmod 600 ${PPP_TEMP_DIR}/pap-secrets ${PPP_TEMP_DIR}/chap-secrets
+			echo "\"${PPP_LOGIN}\" * \"${PPP_PASSWORD}\"" > ${PPP_TEMP_DIR}/pap-secrets
+			echo "\"${PPP_LOGIN}\" * \"${PPP_PASSWORD}\"" > ${PPP_TEMP_DIR}/chap-secrets
+			# Start PPPoE connection
+			${PPPOE_START} ${IFNAME} ${PPP_LOGIN}
+		else
+			# Start PPPoE without auth
+			rm -rf ${PPP_TEMP_DIR}/pap-secrets
+			rm -rf ${PPP_TEMP_DIR}/chap-secrets
+			${PPPOE_START}
+		fi
+
+		unset SERVICENAME
+
+		# skip DHCP-client run
+		return 0
+        fi
+	
+	# NOTE: can be fallback from $iface_mode = yes if something was wrong
+	if [ "$iface_mode" != "manual" ]; then
+
+
+		local CLASSID
+		local CLIENTID
+		local DHCP_ARGS
+
+		if [ "$IFNAME" == "eth0" ]; then
+			ROOTFS_FS_TYPE=`stat -f -L -c %T /`
+			if [ "$ROOTFS_FS_TYPE" == "nfs" ]; then
+				ifconfig $IFNAME up
+			fi
+		else
+			# wireless: do not reset IP and netmask if reconnected to AP with same BSSID
+			local PREV_BSSID=$( cat /tmp/wireless-$IFNAME.bssid )
+			# if PREV_BSSID not empty, then it means that $IFNAME is wireless
+			if [ -n "$PREV_BSSID" ]; then
+				local BSSID=$( wpa_cli -i$IFNAME status | grep ^bssid= | cut -f2- -d= )
+				if [ "$BSSID" == "$PREV_BSSID" ]; then
+					logger -t "${0##*/}[$$]" -p user.info "Reconnected to same wireless network bssid=$BSSID"
+					ifconfig $IFNAME up
+					# restore default gateway from backup copy of previous dhcp info
+					if [ -e "${UDHCPCD_INFO}.bak" -a ! -e "${UDHCPCD_INFO}" ]; then
+						mv ${UDHCPCD_INFO}.bak ${UDHCPCD_INFO}
+						select_default_gateway
+					fi
+				else
+					ifconfig $IFNAME 0.0.0.0 up
+				fi
+			else
+				ifconfig $IFNAME 0.0.0.0 up
+			fi
+		fi
+
+		# Set BRANDING variable
+        if [ -e "/etc/branding/branding.conf" ]; then
+            BRANDING=`cat /etc/branding/branding.conf | sed '/^ *\(export\)* *BRANDING *= */!d; s///;q'`
+            BRANDING_DHCP_CLASSID_SUFFIX=`cat /etc/branding/branding.conf | sed '/^ *\(export\)* *BRANDING_DHCP_CLASSID_SUFFIX *= */!d; s///;q'`
+            BRANDING_REMOTE_LOG=`cat /etc/branding/branding.conf | sed '/^ *\(export\)* *BRANDING_REMOTE_LOG *= */!d; s///;q'`
+        fi
+
+		if [ "$BRANDING" == "stream" ]; then
+            # Fix to support ZTE gateways in COMSTAR network
+            if [ "$DEVICEID" == "sml723x" ]; then
+                CLASSID="insecureAMINET130mboot1.37"
+            else
+                CLASSID="insecureAMINET11xmboot1.34"
+            fi
+		else
+			CLASSID="$DEVICEID"
+
+			if [ "$BRANDING_DHCP_CLASSID_SUFFIX" != "" ]; then
+			    CLASSID="$CLASSID-$BRANDING_DHCP_CLASSID_SUFFIX"
+			fi
+
+			GROUP=`fw_printenv -q -n "group"`
+			if [ "$GROUP" != "" ]; then
+				CLASSID="$CLASSID-$GROUP"
+			fi
+		fi
+
+		DHCP_ARGS="-i$IFNAME -V $CLASSID -p $UDHCPCD_PIDFILE --syslog"
+
+       if [ "$BRANDING_REMOTE_LOG" == "syslog" ]; then
+           DHCP_ARGS="$DHCP_ARGS -O logsrv"
+       fi
+
+		if [ "$DEVICEID" == "mag250" ]; then
+			# To let DHCP requests pass gateways in RT South, we have to use
+			# same client idetifier as Infomir bootloader.
+			MACADDR=`fw_printenv -q -n ethaddr`
+			CLIENTID="InfomirMAG250-$MACADDR"
+		elif [ "$DEVICEID" == "mag200" ]; then
+			# Same reason as for mag250
+			MACADDR=`fw_printenv -q -n ethaddr`
+			CLIENTID="TeleTecMAG200-$MACADDR"
+		fi
+
+		if [ -n "$CLIENTID" ]; then
+			DHCP_ARGS="$DHCP_ARGS -c $CLIENTID"
+		fi
+
+		logger -t "${0##*/}[$$]" -p user.info "DHCP client options: $DHCP_ARGS"
+
+		/sbin/start-stop-daemon -S -p $UDHCPCD_PIDFILE --exec $UDHCPC_DAEMON -- $DHCP_ARGS
+		if [ $? -ne 0 ]; then
+			logger -t "${0##*/}[$$]" -p user.warning "Failed to start DHCP client for $IFNAME"
+		fi
+	fi
+
+	return 0
+}
+
+
+interface_down() {
+	# Stopping DHCP client daemon
+	/sbin/start-stop-daemon -K -p $UDHCPCD_PIDFILE --exec $UDHCPC_DAEMON
+
+	# Stop PPPoE connector (in ANY mode)
+        if [ -x ${PPPOE_STOP} ]; then
+		${PPPOE_STOP}
+	fi
+
+	# Backup file with DHCP options to restore gateway on reconnect
+	if [ -e "$UDHCPCD_INFO" ]; then
+		mv ${UDHCPCD_INFO} ${UDHCPCD_INFO}.bak
+	fi
+
+	select_default_gateway
+
+	# Stopping network interface
+	if [ -z "${DONT_ACTUALLY_IFDOWN}" ]; then
+		/sbin/ifconfig $IFNAME down
+	fi
+
+	return 0
+}
