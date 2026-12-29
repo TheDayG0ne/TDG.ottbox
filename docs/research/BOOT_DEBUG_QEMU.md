@@ -147,3 +147,12 @@ Current next blocker (after this point):
 Needed next:
 - Realistic ST40-300/STx7105 clockgen/CCN/PMB behavior in QEMU (or safe kernel-side bring-up bypasses).
 - Keep PMB/clock hacks local until replaced by proper emulation.
+
+## Clock bring-up attempt
+
+- QEMU clockgen/lmi/emi stubs seeded with non-zero values (local hack) did not remove the crash.
+- Crash remains in `clk_register -> __udivsi3_i4i` during `plat_clk_init/clk_register_table` (STx7105 clock tree assumptions vs stubbed clockgen/sysconf).
+- Practical next steps:
+  1. Implement minimal STx7105 clockgen A/B register semantics used by `drivers/stm/clocks/clock-stx7105.c` (or a static clock table in QEMU).
+  2. Or add a temporary kernel boot option/bypass for QEMU to skip broken clock registrations while preserving ASC timer/console clocks.
+  3. After clock init passes, next expected blockers: ILC/TMU/ASC IRQ wiring and PMB/MMU assumptions.
