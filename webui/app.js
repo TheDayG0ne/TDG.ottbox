@@ -399,12 +399,18 @@
     if (e.key === 'Escape' && confirmModal.classList.contains('show')) closeConfirm();
   });
 
+  function syncOverlayBody() {
+    const any = document.querySelectorAll('.overlay-screen.show').length > 0;
+    document.body.classList.toggle('overlay-open', any);
+  }
+
   function showOverlayProgress(overlayId, barId, textId, steps, doneText) {
     const overlay = document.getElementById(overlayId);
     const bar = document.getElementById(barId);
     const text = document.getElementById(textId);
     overlay.classList.add('show');
     overlay.setAttribute('aria-hidden', 'false');
+    syncOverlayBody();
     bar.style.width = '0%';
     let i = 0;
     const timer = setInterval(() => {
@@ -424,6 +430,7 @@
     const overlay = document.getElementById(overlayId);
     overlay.classList.remove('show');
     overlay.setAttribute('aria-hidden', 'true');
+    syncOverlayBody();
   }
 
   function runBootAnimation() {
