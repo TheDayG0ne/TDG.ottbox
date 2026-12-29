@@ -118,3 +118,14 @@ Conclusion:
 - `qemu-bench` needs a real ST40-300/STx7105 CPU model (or at least correct PVR/PRR/CVR/CPU feature behavior) for VIP19x3 2.6.32 kernel. MMIO stubs alone are insufficient.
 - Next QEMU-side step: add ST40-300 CPU type/PVR/PRR/CVR/RAMCR support in `target/sh4` (or a dedicated STx7105 CPU variant) and keep CCN registers CPU-owned (not a blind stub).
 - Next kernel-side step: once CPU identity is correct, debug next blocker from serial (current debug hook: temporary direct ASC TX write in `emit_log_char`, local only).
+
+## QEMU CPU bring-up attempt (local, uncommitted in qemu-bench)
+
+Local qemu-bench changes (`/home/thedayg0ne/vip1003g_work/qemu/qemu-bench/qemu-src`, not committed):
+- Added `st40-300` SH4 CPU type (`target/sh4/{cpu-qom.h,cpu.h,cpu.c}`) with STx7105 cut 2.0 PVR/PRR/CVR.
+- Allowed `synco/icbi/prefi` for `SH_FEATURE_ST40_300` (`target/sh4/translate.c`).
+- Added temporary CCN RAM stub at `0xff000000` in `hw/sh4/sti7105.c` to provide PVR/PRR/CVR/RAMCR MMIO reads.
+
+Result:
+- Previous illegal instruction (`synco` in `pmb_init`) is gone.
+- New blocker: illegal instruction / bad jump during early `sh_cpu_init` (`pc` jumps to `0xbf896030`, traced to `sh_cpu_init+0x26` path), causing exception loop back to reset vector (`VBR=0`). Needs deeper ST40-300 CPU/MMU/cache/init emulation or kernel/QEMU compatibility fix.
