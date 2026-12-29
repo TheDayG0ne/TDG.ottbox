@@ -1,0 +1,61 @@
+# VIP1003G Linux boot debug (QEMU)
+
+Status: **Linux kernel does not reach console yet** in `qemu-system-sh4 -M vip1003g`.
+
+## What works
+
+- Bare-metal SH4 UART smoke test prints to `ttyAS0` (`qemu-bench` ST ASC stub).
+- QEMU loads VIP19x3/STLinux kernel (`src/kernel-out/vmlinux`, 2.6.23.17_stm23_A27, ST40) and starts executing.
+
+## Observed boot path (trace)
+
+`-d in_asm,cpu,guest_errors,unimp` shows:
+
+1. `sh_cpu_init` -> `detect_cpu_and_cache_system` -> `pmb_init`.
+2. `pmb_init` touches ST40 PMB/MMU area; QEMU `sti7105.st40_core` is an unimplemented MMIO stub, so behavior is not faithful.
+3. After binary-patching out the `pmb_init` call (experiment only), boot continues until `sysconf_claim()` BUGs.
+4. `sysconf_claim(group=2, num=10, lsb=0, msb=3, ...)` triggers `BUG_ON(group >= sysconf_groups_num)` because `sysconf_groups_num == 0`.
+
+This means STi7105/STLinux sysconf was not initialized for the selected kernel/platform setup.
+
+## Root cause (current)
+
+The built kernel config (`src/kernel-out/config`) is a generic SH4/ST40 config (has `CONFIG_CPU_SUBTYPE_ST40`, `CONFIG_SERIAL_ST_ASC_CONSOLE`, `CONFIG_EARLY_PRINTK`) but does **not** select a STi7105/VIP19x3 board/platform. The kernel source tree present (`linux-sh4`, 2.6.23.17_stm23_A27) also has no `vip19x3` defconfig/board files.
+
+Result:
+- STLinux platform init (sysconf groups, clocks, PIO, ST ASC platform data specifics) is missing/incomplete.
+- QEMU machine model provides only minimal stubs (`st40_core` unimplemented, ILC/PIO/sysconf/clockgen/LMI/EMI stubs).
+
+## QEMU model gaps (sti7105.c)
+
+Current stubs/placeholders:
+- `sti7105.st40_core` @ `0xFFE00000` (0x01000000) - unimplemented (saw reads/writes at offsets 0x00/0x08/0x0c/0x10/0x1c/0x24/0x30/0x40/0x44)
+- `sti7105.ilc` @ 0xFD000000
+- `sti7105.pio` @ 0xFD020000 (size 0x6000)
+- `sti7105.sysconf` @ 0xFE001000
+- clockgen A/B, LMI, EMI stubs
+- ST ASC TX-only stub (no IRQ/RX/full register model)
+- no PMB/clock/TMU/CPG modeling
+
+## Next debug steps
+
+1. Use a kernel/source tree that actually contains VIP19x3/STi7105 board support (vendor STLinux BSP matching VIP1003G dumps), or port VIP19x3 board setup.
+2. In QEMU, replace `st40_core` unimplemented region with minimal SH4/ST40 core register handling (or narrower unimplemented holes) to avoid blocking MMIO behavior.
+3. Implement minimal sysconf register block (read/write storage) at `0xFE001000` so early STLinux code can probe.
+4. Implement ASC IRQ + TMU/clock basics so scheduler/console can run.
+5. Keep using `run-vip1003g.sh --console` and QEMU traces (`-d in_asm,guest_errors,unimp,cpu`) for bring-up.
+
+## Useful commands
+
+```bash
+# run
+./scripts/run-qemu-vip1003g.sh --console
+
+# trace
+timeout 2 /home/thedayg0ne/vip1003g_work/qemu/qemu-bench/qemu-src/build/qemu-system-sh4 \
+  -M vip1003g -nographic -monitor none -serial none \
+  -d in_asm,guest_errors,unimp -D /home/thedayg0ne/vip1003g_work/tmp/boot-trace.log \
+  -kernel /home/thedayg0ne/vip1003g_work/src/kernel-out/vmlinux \
+  -initrd /home/thedayg0ne/vip1003g_work/src/initramfs.cpio.gz \
+  -append "console=ttyAS0,115200 earlyprintk loglevel=8 rdinit=/init"
+```
