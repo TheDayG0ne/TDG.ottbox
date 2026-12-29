@@ -25,7 +25,7 @@
     .top{display:flex;align-items:center;justify-content:space-between;gap:24px}
     .brand{display:flex;align-items:center;gap:16px;min-width:0}
     .brand-logo{width:58px;height:58px;border-radius:16px;object-fit:cover;border:1px solid #d7a6ff66;box-shadow:0 0 24px #ae4dff40,0 0 48px #a34bff1f;background:#140b1e;animation:avatarGlow 3.2s ease-in-out infinite}
-    @keyframes avatarGlow{0%,100%{box-shadow:0 0 20px #ae4dff38,0 0 40px #a34bff18;border-color:#d7a6ff55}50%{box-shadow:0 0 36px #c98cff75,0 0 72px #a34bff3a;border-color:#e3c2ff99}}
+    @keyframes avatarGlow{0%,100%{box-shadow:0 0 18px #ae4dff30,0 0 36px #a34bff14;border-color:#d7a6ff52}50%{box-shadow:0 0 30px #c98cff62,0 0 64px #a34bff2e;border-color:#e3c2ff90}}
     .brand-name{font-size:24px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
     .brand-name .prompt{color:#cfabff;margin-right:8px}
     .brand-sub{margin-top:5px;font-size:12px;color:#9f8cac;letter-spacing:.02em}
@@ -113,11 +113,12 @@
     .qr-box svg{width:100%;height:100%;display:block}
     .qr-url{font:12px "Space Mono",monospace;color:#e8dcf6;word-break:break-all;line-height:1.8}
 
-    /* Reboot overlay */
-    .reboot-screen{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:radial-gradient(ellipse at 50% 40%, #2a1244 0%, #050408 60%);color:#f7f4ff}
-    .reboot-screen.show{display:grid}
-    .reboot-inner{text-align:center;padding:32px;animation:fadeIn .4s ease both}
-    .reboot-logo{width:88px;height:88px;border-radius:22px;object-fit:cover;border:1px solid #d7a6ff66;margin:0 auto 24px;box-shadow:0 0 24px #ae4dff40,0 0 48px #a34bff1f;animation:avatarGlow 2.2s ease-in-out infinite}
+    /* Boot / reboot overlays */
+    .reboot-screen{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%, #2a1244 0%, #050408 60%);color:#f7f4ff;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease, visibility .45s ease}
+    .reboot-screen.show{opacity:1;visibility:visible;pointer-events:auto}
+    .reboot-inner{text-align:center;padding:32px;transform:translate3d(0,12px,0) scale(.985);opacity:0;transition:transform .55s cubic-bezier(.22,1,.36,1), opacity .55s ease}
+    .reboot-screen.show .reboot-inner{transform:translate3d(0,0,0) scale(1);opacity:1}
+    .reboot-logo{width:88px;height:88px;border-radius:22px;object-fit:cover;border:1px solid #d7a6ff66;margin:0 auto 24px;box-shadow:0 0 24px #ae4dff40,0 0 48px #a34bff1f;animation:avatarGlow 2.4s ease-in-out infinite}
     .reboot-spinner{width:64px;height:64px;border-radius:50%;border:3px solid #ffffff18;border-top-color:#d3afff;border-right-color:#a96ae8;margin:0 auto 24px;animation:spin 1s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
     .reboot-title{margin:0;font-size:34px;font-weight:800;letter-spacing:-.04em}
@@ -139,7 +140,7 @@
         <img class="brand-logo" src="assets/tdg-macbook.png" alt="TheDayG0ne" width="58" height="58">
         <div>
           <div class="brand-name"><span class="prompt">&gt;_</span>TheDayG0ne</div>
-          <div class="brand-sub">VIP1003G / ViperCast</div>
+          <div class="brand-sub">VIP1003G / TDG.ottbox</div>
         </div>
       </div>
       <div class="top-right">
@@ -309,7 +310,7 @@
         <div class="about-card">
           <img class="about-avatar" src="assets/tdg-macbook.png" alt="TheDayG0ne" width="84" height="84">
           <div>
-            <div class="about-name">ViperCast</div>
+            <div class="about-name">TDG.ottbox</div>
             <div class="about-nick">&gt;_ TheDayG0ne</div>
             <div class="about-desc">Кастомная прошивка для Motorola VIP1003G: IPTV, веб-панель управления и экранный интерфейс.</div>
           </div>
@@ -325,6 +326,16 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="reboot-screen" id="bootScreen" aria-hidden="true">
+    <div class="reboot-inner">
+      <img class="reboot-logo" src="assets/tdg-macbook.png" alt="TheDayG0ne" width="88" height="88">
+      <div class="reboot-spinner" aria-hidden="true"></div>
+      <h2 class="reboot-title">TDG.ottbox</h2>
+      <p class="reboot-text" id="bootText">Запуск системы...</p>
+      <div class="reboot-progress"><div class="reboot-bar" id="bootBar"></div></div>
     </div>
   </div>
 
@@ -501,7 +512,7 @@
           if (el) el.classList.toggle('active', s === name);
         });
         $('menuTitle').textContent = name === 'root' ? 'Меню' : name === 'network' ? 'Сеть' : name === 'screen' ? 'Экран' : name === 'reboot' ? 'Перезагрузка' : 'Об устройстве';
-        $('menuSub').textContent = name === 'root' ? 'Настройки и информация о приставке' : name === 'network' ? 'Параметры сетевого подключения' : name === 'screen' ? 'Параметры отображения' : name === 'reboot' ? 'Требуется подтверждение' : 'ViperCast для Motorola VIP1003G';
+        $('menuSub').textContent = name === 'root' ? 'Настройки и информация о приставке' : name === 'network' ? 'Параметры сетевого подключения' : name === 'screen' ? 'Параметры отображения' : name === 'reboot' ? 'Требуется подтверждение' : 'TDG.ottbox для Motorola VIP1003G';
         if (name === 'network') loadNetForm();
         if (name === 'screen') loadScreenForm();
         focusIndex = 0;
@@ -597,7 +608,35 @@
         $('screenStatus').className = 'note ok';
       });
 
-      // Reboot animation
+      // Boot / reboot animations
+      function runBootAnimation() {
+        const el = $('bootScreen');
+        const bar = $('bootBar');
+        const text = $('bootText');
+        if (!el) return;
+        el.classList.add('show');
+        el.setAttribute('aria-hidden','false');
+        bar.style.width = '0%';
+        const steps = [
+          [12, 'Запуск системы...'],
+          [30, 'Проверка сети...'],
+          [52, 'Запуск сервисов...'],
+          [76, 'Загрузка конфигурации...'],
+          [100, 'Готово']
+        ];
+        let i = 0;
+        const timer = setInterval(() => {
+          if (i >= steps.length) { clearInterval(timer); text.textContent = 'Готово'; return; }
+          bar.style.width = steps[i][0] + '%';
+          text.textContent = steps[i][1];
+          i++;
+        }, 850);
+        setTimeout(() => {
+          el.classList.remove('show');
+          el.setAttribute('aria-hidden','true');
+        }, 4300);
+      }
+
       function showReboot() {
         closeMenu();
         const el = $('rebootScreen');
@@ -666,6 +705,7 @@
       });
 
       // Init
+      runBootAnimation();
       $('year').textContent = String(new Date().getFullYear());
       tickClock();
       setNetwork();

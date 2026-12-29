@@ -169,8 +169,8 @@ img, svg { display: block; }
   animation: avatarGlow 3.2s ease-in-out infinite;
 }
 @keyframes avatarGlow {
-  0%, 100% { box-shadow: 0 0 20px #ae4dff38, 0 0 40px #a34bff18, inset 0 0 18px #bd87ff1a; border-color: #d7a6ff55; }
-  50% { box-shadow: 0 0 34px #c98cff70, 0 0 72px #a34bff38, inset 0 0 22px #d7a6ff22; border-color: #e3c2ff99; }
+  0%, 100% { box-shadow: 0 0 18px #ae4dff30, 0 0 36px #a34bff14, inset 0 0 18px #bd87ff14; border-color: #d7a6ff52; }
+  50% { box-shadow: 0 0 30px #c98cff62, 0 0 64px #a34bff2e, inset 0 0 22px #d7a6ff20; border-color: #e3c2ff90; }
 }
 .brand:hover .brand-avatar {
   box-shadow: 0 0 36px #c98cff70, 0 0 72px #a34bff38, inset 0 0 22px #d7a6ff22;
@@ -869,8 +869,8 @@ img, svg { display: block; }
 @keyframes orbitSpin { from { transform: rotate(-25deg) scaleY(0.72); } to { transform: rotate(335deg) scaleY(0.72); } }
 @keyframes orbitSpinReverse { from { transform: rotate(35deg) scaleY(0.72); } to { transform: rotate(-325deg) scaleY(0.72); } }
 @keyframes corePulse {
-  0%, 100% { box-shadow: 0 0 36px #ae4dff4a, inset 0 0 25px #bd87ff4d; }
-  50% { box-shadow: 0 0 56px #ae4dff85, 0 0 90px #a34bff30, inset 0 0 30px #bd87ff66; }
+  0%, 100% { box-shadow: 0 0 28px #ae4dff38, 0 0 56px #a34bff14, inset 0 0 22px #bd87ff30; border-color: #d7a6ff66; }
+  50% { box-shadow: 0 0 44px #c98cff66, 0 0 88px #a34bff2a, inset 0 0 28px #d7a6ff40; border-color: #e8ceff99; }
 }
 
 .now-playing-info { min-width: 0; flex: 1; }
@@ -1493,7 +1493,8 @@ img, svg { display: block; }
   box-shadow: 0 0 40px #ae4dff57, inset 0 0 25px #bd87ff4d;
   display: grid;
   place-items: center;
-  animation: corePulse 4s ease-in-out infinite;
+  animation: corePulse 4.8s ease-in-out infinite;
+  will-change: box-shadow;
 }
 .about-core-img {
   width: 100%;
@@ -1700,9 +1701,10 @@ img, svg { display: block; }
 }
 
 /* Boot / reboot overlays */
-.overlay-screen{position:fixed;inset:0;z-index:120;display:none;place-items:center;background:radial-gradient(ellipse at 50% 40%, #2a1244 0%, #050408 60%);color:#f7f4ff}
-.overlay-screen.show{display:grid}
-.overlay-inner{text-align:center;padding:32px;animation:pageIn .45s cubic-bezier(.22,1,.36,1) both}
+.overlay-screen{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%, #2a1244 0%, #050408 60%);color:#f7f4ff;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease, visibility .45s ease}
+.overlay-screen.show{opacity:1;visibility:visible;pointer-events:auto}
+.overlay-inner{text-align:center;padding:32px;transform:translate3d(0,12px,0) scale(.985);opacity:0;transition:transform .55s cubic-bezier(.22,1,.36,1), opacity .55s ease}
+.overlay-screen.show .overlay-inner{transform:translate3d(0,0,0) scale(1);opacity:1}
 .overlay-logo{width:88px;height:88px;border-radius:22px;object-fit:cover;border:1px solid #d7a6ff66;margin:0 auto 24px;box-shadow:0 0 24px #ae4dff40,0 0 48px #a34bff1f;animation:avatarGlow 2.4s ease-in-out infinite}
 .overlay-spinner{width:64px;height:64px;border-radius:50%;border:3px solid #ffffff18;border-top-color:#d3afff;border-right-color:#a96ae8;margin:0 auto 24px;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
