@@ -1,0 +1,16 @@
+#!/bin/sh
+case "$1" in
+  start)
+    echo "Starting TDG.ottbox services..."
+    hostname tdgottbox 2>/dev/null || true
+    ifconfig lo 127.0.0.1 up 2>/dev/null || true
+    udhcpc -i eth0 -s /usr/share/udhcpc/default.script -b -q 2>/dev/null || true
+    if [ -d /www ]; then
+      httpd -h /www -p 80 2>/dev/null || true
+    fi
+    ;;
+  stop)
+    killall httpd 2>/dev/null || true
+    ;;
+esac
+exit 0

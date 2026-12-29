@@ -1,0 +1,6 @@
+# TDG.ottbox Raspberry Pi (AArch64)
+arm_64bit=1
+kernel=Image
+enable_uart=1
+disable_overscan=1
+hdmi_force_hotplug=1

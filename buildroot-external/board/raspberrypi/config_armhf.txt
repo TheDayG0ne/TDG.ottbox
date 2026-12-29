@@ -1,0 +1,5 @@
+# TDG.ottbox Raspberry Pi (ARM 32-bit)
+kernel=zImage
+enable_uart=1
+disable_overscan=1
+hdmi_force_hotplug=1
