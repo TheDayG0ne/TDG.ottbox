@@ -20,8 +20,40 @@
     playing: true,
     currentUrl: 'http://192.168.1.10:8080/stream.ts',
     uptimeSeconds: (2 * 3600) + (14 * 60) + 36,
-    switching: false
+    switching: false,
+    mode: 'player', // tv | player | kiosk
+    channels: [],
+    currentChannel: -1,
+    kiosk: { type: 'stream', url: '', interval: 10, widgets: true, running: false }
   };
+
+  const STORAGE_KEY = 'vip1003g.config';
+  function saveConfig() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        mode: state.mode,
+        currentUrl: state.currentUrl,
+        channels: state.channels,
+        currentChannel: state.currentChannel,
+        kiosk: state.kiosk
+      }));
+    } catch (_) { /* ignore */ }
+  }
+  function loadConfig() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const cfg = JSON.parse(raw);
+      if (cfg && typeof cfg === 'object') {
+        if (['tv','player','kiosk'].includes(cfg.mode)) state.mode = cfg.mode;
+        if (typeof cfg.currentUrl === 'string' && cfg.currentUrl) state.currentUrl = cfg.currentUrl;
+        if (Array.isArray(cfg.channels)) state.channels = cfg.channels.filter(c => c && c.url).slice(0, 500);
+        if (Number.isInteger(cfg.currentChannel)) state.currentChannel = cfg.currentChannel;
+        if (cfg.kiosk && typeof cfg.kiosk === 'object') state.kiosk = Object.assign(state.kiosk, cfg.kiosk);
+      }
+    } catch (_) { /* ignore */ }
+  }
+  loadConfig();
 
   // ─── Helpers ───
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
@@ -497,6 +529,8 @@
       const protoLabel = proto + (container.includes('MPEG-TS') && proto === 'HTTP' ? '/TS' : '');
       metaVals[0].textContent = protoLabel;
     }
+
+    renderScreenState();
   }
 
   function startStream(url) {
@@ -510,13 +544,17 @@
     setPlaying(true, u);
     appendLog('ok', `player: запуск потока ${u}`);
     appendLog('info', `video: декодер инициализирован (${detectProtocol(u)})`);
-    setStatus(playerStatus, 'Поток запущен (прототип).', 'success');
+    setStatus(playerStatus, 'Поток запущен.', 'success');
+    saveConfig();
+    renderScreenState();
   }
 
   function stopStream() {
     setPlaying(false, state.currentUrl);
     appendLog('info', 'player: воспроизведение остановлено');
     setStatus(playerStatus, 'Поток остановлен.');
+    saveConfig();
+    renderScreenState();
   }
 
   const playerForm = $('#playerForm');
@@ -596,6 +634,238 @@
   wireToggle('toggleUart', 'UART-консоль', 'включена (ttyS0 115200)', 'отключена');
   wireToggle('toggleTelnet', 'Telnet', 'включён (порт 23)', 'отключён');
   wireToggle('toggleAutoplay', 'Автозапуск плеера', 'включён', 'отключён');
+
+  // ─── Modes (TV / Player / Kiosk) ───
+  function modeLabel(mode) {
+    return mode === 'tv' ? 'ТВ' : mode === 'kiosk' ? 'Киоск' : 'Плеер';
+  }
+
+  function setMode(mode, opts) {
+    const options = opts || {};
+    if (!['tv','player','kiosk'].includes(mode)) return;
+    state.mode = mode;
+    $$('.mode-btn[data-mode]').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
+    $$('.mode-panel').forEach(panel => panel.classList.toggle('active', panel.id === 'modePanel-' + mode));
+    const badge = $('#modeBadgeText');
+    if (badge) badge.textContent = modeLabel(mode);
+    const hint = $('#modeHint');
+    if (hint) {
+      hint.textContent = mode === 'tv'
+        ? 'ТВ: плейлист M3U на экране приставки, переключение каналов с пульта или из веб-панели.'
+        : mode === 'kiosk'
+        ? 'Киоск: контент воспроизводится циклично, на экране показываются виджеты.'
+        : 'Плеер: поток по ссылке, управление из веб-панели.';
+    }
+    // dashboard "Сейчас" badge label hint
+    const playerKicker = $('#page-dashboard .panel .kicker');
+    // update dashboard note
+    const dashMode = $('#dashModeValue');
+    if (dashMode) dashMode.textContent = modeLabel(mode);
+
+    if (!options.silent) {
+      appendLog('info', `mode: выбран режим ${modeLabel(mode)}`);
+      showToast('Режим: ' + modeLabel(mode));
+    }
+    saveConfig();
+    renderScreenState();
+  }
+
+  function renderScreenState() {
+    // Persist a small state object the on-screen UI can read (same origin).
+    try {
+      localStorage.setItem('vip1003g.screen', JSON.stringify({
+        mode: state.mode,
+        playing: state.playing,
+        url: state.currentUrl,
+        channel: state.channels[state.currentChannel] || null,
+        channelsCount: state.channels.length,
+        kiosk: state.kiosk
+      }));
+    } catch (_) { /* ignore */ }
+  }
+
+  $$('.mode-btn[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+  });
+
+  // TV / M3U
+  function parseM3U(text) {
+    const lines = String(text || '').replace(/\r/g, '').split('\n');
+    const out = [];
+    let name = '';
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      if (line.startsWith('#EXTINF')) {
+        const m = line.match(/,(.*)$/);
+        name = (m ? m[1] : '').trim() || ('Канал ' + (out.length + 1));
+      } else if (line.startsWith('#')) {
+        continue;
+      } else {
+        out.push({ name: name || ('Канал ' + (out.length + 1)), url: line });
+        name = '';
+      }
+    }
+    return out;
+  }
+
+  function renderChannels() {
+    const list = $('#channelList');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!state.channels.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-note';
+      empty.id = 'channelEmpty';
+      empty.textContent = 'Плейлист не загружен.';
+      list.appendChild(empty);
+      return;
+    }
+    state.channels.forEach((ch, i) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'channel-item' + (i === state.currentChannel ? ' active' : '');
+      item.innerHTML = '<span class="channel-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<span class="channel-name"></span>';
+      item.querySelector('.channel-name').textContent = ch.name || ch.url;
+      item.title = ch.url;
+      item.addEventListener('click', () => selectChannel(i, true));
+      list.appendChild(item);
+    });
+  }
+
+  function selectChannel(index, autoplay) {
+    if (!state.channels.length) return;
+    const max = state.channels.length - 1;
+    const i = Math.max(0, Math.min(max, index));
+    state.currentChannel = i;
+    const ch = state.channels[i];
+    renderChannels();
+    if (autoplay && ch && ch.url) {
+      startStream(ch.url);
+      appendLog('info', `tv: канал ${i + 1}/${state.channels.length} — ${ch.name}`);
+    }
+    saveConfig();
+    renderScreenState();
+  }
+
+  const m3uFile = $('#m3uFile');
+  if (m3uFile) {
+    m3uFile.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const channels = parseM3U(text);
+        if (!channels.length) { showToast('В плейлисте не найдено каналов.', 'error'); return; }
+        state.channels = channels;
+        state.currentChannel = 0;
+        renderChannels();
+        saveConfig();
+        renderScreenState();
+        appendLog('ok', `tv: загружен плейлист (${channels.length} каналов)`);
+        showToast('Плейлист загружен: ' + channels.length + ' каналов', 'success');
+        if (state.mode === 'tv') selectChannel(0, true);
+      } catch (_) {
+        showToast('Не удалось прочитать плейлист.', 'error');
+      }
+    });
+  }
+
+  const loadM3uUrl = $('#loadM3uUrl');
+  if (loadM3uUrl) {
+    loadM3uUrl.addEventListener('click', async () => {
+      const url = ($('#m3uUrl') ? $('#m3uUrl').value : '').trim();
+      if (!url) { showToast('Укажите URL плейлиста.', 'error'); return; }
+      setStatus($('#playerStatus'), 'Загрузка плейлиста...');
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('http');
+        const text = await res.text();
+        const channels = parseM3U(text);
+        if (!channels.length) { showToast('В плейлисте не найдено каналов.', 'error'); return; }
+        state.channels = channels;
+        state.currentChannel = 0;
+        renderChannels();
+        saveConfig();
+        renderScreenState();
+        appendLog('ok', `tv: плейлист загружен по URL (${channels.length} каналов)`);
+        showToast('Плейлист загружен: ' + channels.length + ' каналов', 'success');
+      } catch (_) {
+        showToast('Не удалось загрузить плейлист по URL.', 'error');
+        appendLog('warn', 'tv: ошибка загрузки плейлиста по URL');
+      }
+    });
+  }
+
+  const prevChannel = $('#prevChannel');
+  if (prevChannel) prevChannel.addEventListener('click', () => {
+    if (!state.channels.length) { showToast('Сначала загрузите плейлист.', 'warn'); return; }
+    const next = state.currentChannel <= 0 ? state.channels.length - 1 : state.currentChannel - 1;
+    selectChannel(next, true);
+  });
+  const nextChannel = $('#nextChannel');
+  if (nextChannel) nextChannel.addEventListener('click', () => {
+    if (!state.channels.length) { showToast('Сначала загрузите плейлист.', 'warn'); return; }
+    const next = (state.currentChannel + 1) % state.channels.length;
+    selectChannel(next, true);
+  });
+
+  // Kiosk
+  const kioskForm = $('#kioskForm');
+  if (kioskForm) {
+    kioskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.kiosk.type = ($('#kioskType') ? $('#kioskType').value : 'stream');
+      state.kiosk.url = ($('#kioskUrl') ? $('#kioskUrl').value : '').trim();
+      state.kiosk.interval = Math.max(3, parseInt($('#kioskInterval') ? $('#kioskInterval').value : '10', 10) || 10);
+      state.kiosk.widgets = !!($('#kioskWidgets') ? $('#kioskWidgets').checked : true);
+      state.kiosk.running = !!state.kiosk.url;
+      const label = $('#kioskWidgetsLabel');
+      if (label) label.textContent = state.kiosk.widgets ? 'Показаны' : 'Скрыты';
+      if (!state.kiosk.url) { setStatus($('#kioskStatus'), 'Укажите URL контента.', 'error'); return; }
+      setStatus($('#kioskStatus'), 'Настройки сохранены. Киоск запущен.', 'success');
+      appendLog('ok', `kiosk: запуск (${state.kiosk.type}) ${state.kiosk.url}`);
+      saveConfig();
+      renderScreenState();
+      showToast('Киоск запущен.', 'success');
+    });
+  }
+  const kioskStop = $('#kioskStop');
+  if (kioskStop) kioskStop.addEventListener('click', () => {
+    state.kiosk.running = false;
+    saveConfig();
+    renderScreenState();
+    setStatus($('#kioskStatus'), 'Киоск остановлен.');
+    appendLog('info', 'kiosk: остановлен');
+    showToast('Киоск остановлен.');
+  });
+  const kioskWidgets = $('#kioskWidgets');
+  if (kioskWidgets) kioskWidgets.addEventListener('change', () => {
+    state.kiosk.widgets = kioskWidgets.checked;
+    const label = $('#kioskWidgetsLabel');
+    if (label) label.textContent = state.kiosk.widgets ? 'Показаны' : 'Скрыты';
+    saveConfig();
+    renderScreenState();
+  });
+
+  // Restore mode + kiosk fields
+  function restoreModeUI() {
+    if ($('#kioskType')) $('#kioskType').value = state.kiosk.type || 'stream';
+    if ($('#kioskUrl')) $('#kioskUrl').value = state.kiosk.url || '';
+    if ($('#kioskInterval')) $('#kioskInterval').value = String(state.kiosk.interval || 10);
+    if ($('#kioskWidgets')) $('#kioskWidgets').checked = !!state.kiosk.widgets;
+    const label = $('#kioskWidgetsLabel');
+    if (label) label.textContent = state.kiosk.widgets ? 'Показаны' : 'Скрыты';
+    renderChannels();
+    setMode(state.mode, { silent: true });
+    if (streamUrlInput && state.currentUrl) streamUrlInput.value = state.currentUrl;
+  }
+  restoreModeUI();
+
+  // Keep screen state in sync when player state changes
+  const _origSetPlaying = setPlaying;
+  // (setPlaying is already defined; we hook by wrapping via save in calls below)
 
   // ─── System: reboot buttons ───
   const btnReboot = $('#btnReboot');

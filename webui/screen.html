@@ -10,145 +10,98 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    :root{
-      --bg:#050408; --text:#f7f4ff; --muted:#a99eb5; --muted2:#8f829b;
-      --accent:#c99bff; --accent-soft:#d2a4ff; --accent-strong:#d3afff;
-      --border:#ffffff1c; --border-accent:#b780e936;
-      --card:linear-gradient(135deg,#1a1122,#0c0910 72%);
-      --shadow:0 0 0 1px #ffffff08, 0 18px 40px #00000045;
-      --radius:14px;
-    }
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{margin:0;font-family:Manrope,sans-serif;color:var(--text);background:var(--bg);overflow:hidden}
-    button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-    img{display:block}
-
-    .screen{
-      position:relative; min-height:100%; padding:42px 56px; display:flex; flex-direction:column; gap:26px;
-      background:
-        radial-gradient(ellipse at 74% 9%, #30124a 0, transparent 31%),
-        radial-gradient(ellipse at 8% 55%, #160a24 0, transparent 28%),
-        #050408;
-      isolation:isolate;
-    }
-    .screen::before{
-      content:""; position:absolute; inset:0; pointer-events:none; opacity:.28;
-      background-image:radial-gradient(#dabfff 1px,transparent 1px);
-      background-size:64px 64px; mask-image:linear-gradient(#000 0%, transparent 78%);
-    }
+    :root{--bg:#050408;--text:#f7f4ff;--muted:#a99eb5;--muted2:#8f829b;--accent:#c99bff;--accent-soft:#d2a4ff;--border:#ffffff1c;--border-accent:#b780e936;--card:linear-gradient(135deg,#1a1122,#0c0910 72%);--shadow:0 0 0 1px #ffffff08,0 18px 40px #00000045;--radius:14px}
+    *{box-sizing:border-box} html,body{height:100%} body{margin:0;font-family:Manrope,sans-serif;color:var(--text);background:var(--bg);overflow:hidden}
+    button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer} img{display:block}
+    .screen{position:relative;min-height:100%;padding:40px 56px;display:flex;flex-direction:column;gap:24px;background:radial-gradient(ellipse at 74% 9%, #30124a 0, transparent 31%),radial-gradient(ellipse at 8% 55%, #160a24 0, transparent 28%),#050408;isolation:isolate}
+    .screen::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.28;background-image:radial-gradient(#dabfff 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(#000 0%, transparent 78%)}
     .glow{position:absolute;border-radius:50%;pointer-events:none;filter:blur(8px);opacity:.9;will-change:transform;transition:top .9s cubic-bezier(.22,1,.36,1),right .9s cubic-bezier(.22,1,.36,1),left .9s cubic-bezier(.22,1,.36,1),bottom .9s cubic-bezier(.22,1,.36,1),opacity .8s ease}
     .glow-a{width:520px;height:520px;top:60px;right:8%;background:radial-gradient(circle,#8d4fd844 0%,transparent 70%);animation:drift 14s ease-in-out infinite alternate}
     .glow-b{width:340px;height:340px;left:24%;bottom:8%;background:radial-gradient(circle,#6d3ab22e 0%,transparent 72%);animation:drift 18s ease-in-out infinite alternate-reverse}
-    .screen[data-view="iptv"] .glow-a{top:180px;right:50%}
-    .screen[data-view="iptv"] .glow-b{left:60%;bottom:18%}
-    .screen[data-view="network"] .glow-a{top:40px;right:20%}
-    .screen[data-view="network"] .glow-b{left:18%;bottom:35%}
-    .screen[data-view="system"] .glow-a{top:260px;right:12%}
-    .screen[data-view="system"] .glow-b{left:45%;bottom:6%}
     @keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(24px,-18px,0) scale(1.05)}}
+    .screen[data-mode="tv"] .glow-a{top:180px;right:50%}.screen[data-mode="tv"] .glow-b{left:60%;bottom:18%}
+    .screen[data-mode="kiosk"] .glow-a{top:40px;right:20%}.screen[data-mode="kiosk"] .glow-b{left:18%;bottom:35%}
 
-    .top,.layout,.footer{position:relative;z-index:2}
+    .top,.main,.footer{position:relative;z-index:2}
     .top{display:flex;align-items:center;justify-content:space-between;gap:24px}
     .brand{display:flex;align-items:center;gap:16px;min-width:0}
-    .brand-logo{width:58px;height:58px;border-radius:16px;object-fit:cover;border:1px solid #d7a6ff66;box-shadow:0 0 30px #ae4dff4a;background:#140b1e;animation:floatLogo 5s ease-in-out infinite}
-    @keyframes floatLogo{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-5px,0)}}
+    .brand-logo{width:58px;height:58px;border-radius:16px;object-fit:cover;border:1px solid #d7a6ff66;box-shadow:0 0 24px #ae4dff40,0 0 48px #a34bff1f;background:#140b1e;animation:avatarGlow 3.2s ease-in-out infinite}
+    @keyframes avatarGlow{0%,100%{box-shadow:0 0 20px #ae4dff38,0 0 40px #a34bff18;border-color:#d7a6ff55}50%{box-shadow:0 0 36px #c98cff75,0 0 72px #a34bff3a;border-color:#e3c2ff99}}
     .brand-name{font-size:24px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
     .brand-name .prompt{color:#cfabff;margin-right:8px}
     .brand-sub{margin-top:5px;font-size:12px;color:#9f8cac;letter-spacing:.02em}
-    .top-right{display:flex;align-items:flex-end;gap:28px}
+    .top-right{display:flex;align-items:flex-end;gap:24px}
     .clock{font:700 44px/1 "Space Mono",monospace;letter-spacing:-.03em;text-shadow:0 0 28px #a940ff35}
     .date{margin-top:8px;font-size:13px;color:#b8a8ca;letter-spacing:.01em;text-align:right}
 
-    .layout{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr);gap:26px;min-height:0}
-
-    .menu{background:linear-gradient(180deg,#130c1cd8,#0a070eaa);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:8px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:var(--shadow)}
-    .menu-item{
-      display:flex;align-items:center;gap:14px;padding:16px 16px;border-radius:12px;color:#b8abc7;
-      border:1px solid transparent; position:relative; overflow:hidden;
-      transition:transform .28s cubic-bezier(.22,1,.36,1),background-color .28s ease,border-color .28s ease,color .28s ease,box-shadow .28s ease;
-      will-change:transform;
-    }
-    .menu-item:hover{color:#efe8f8;background:#ffffff08;transform:translate3d(4px,0,0)}
-    .menu-item.is-active{
-      color:#fff;background:linear-gradient(135deg,#2a183dcc,#1a1028cc);
-      border-color:#c38aff55; box-shadow:0 0 0 1px #c38aff22, 0 10px 28px #00000035;
-    }
-    .menu-item.is-focused{
-      outline:2px solid #daaeff; outline-offset:2px;
-      box-shadow:0 0 0 3px #b478ff2a, 0 0 28px #a34bff35;
-      transform:translate3d(6px,0,0);
-    }
-    .menu-icon{width:22px;height:22px;flex-shrink:0;color:#9d8cad;transition:color .25s ease,transform .25s ease}
-    .menu-item.is-active .menu-icon,.menu-item.is-focused .menu-icon{color:#d7b6ff;transform:scale(1.04)}
-    .menu-item span{font-size:15px;font-weight:700}
-    .menu-spacer{flex:1}
-    .menu-hint{padding:14px 12px 6px;font-size:12px;line-height:1.7;color:#8f829b}
-
-    .main{min-width:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:22px}
-    .view{display:none;min-height:0}
-    .view.is-active{display:grid;gap:22px;animation:viewIn .56s cubic-bezier(.22,1,.36,1) both}
-    @keyframes viewIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.996)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
-
-    .hero{
-      background:var(--card); border:1px solid var(--border-accent); border-radius:var(--radius); padding:30px 32px;
-      box-shadow:var(--shadow); display:flex; align-items:flex-end; justify-content:space-between; gap:28px; min-height:210px;
-    }
+    .main{flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr);gap:24px;min-height:0}
+    .panel{background:var(--card);border:1px solid var(--border-accent);border-radius:var(--radius);padding:30px 32px;box-shadow:var(--shadow);min-width:0}
+    .hero{display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:320px}
     .hero-title{margin:0;font-size:clamp(38px,4.6vw,72px);line-height:.95;letter-spacing:-.07em;font-weight:800}
     .hero-title .accent{color:var(--accent);text-shadow:0 0 42px #a940ff6b}
     .hero-text{margin:22px 0 0;max-width:760px;color:#b6a9c3;font-size:18px;line-height:1.75}
-    .hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:14px;flex-shrink:0}
-    .status-pill{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border-radius:999px;border:1px solid #b58bd34d;background:#140d1d;color:#eee7f8;font-size:13px;font-weight:700}
+    .status-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:24px}
+    .pill{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border-radius:999px;border:1px solid #b58bd34d;background:#140d1d;color:#eee7f8;font-size:13px;font-weight:700}
     .dot{width:9px;height:9px;border-radius:50%;background:#6ddf9f;position:relative}
     .dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:#6ddf9f33;animation:pulse 2.2s ease-in-out infinite;will-change:transform,opacity}
-    .dot.warn{background:#e6c36a}
-    .dot.warn::after{background:#e6c36a33}
-    .dot.off{background:#8a8094}
-    .dot.off::after{display:none}
-    .dot.ok-static::after{animation:none;opacity:.6}
+    .dot.warn{background:#e6c36a}.dot.warn::after{background:#e6c36a33}
+    .dot.off{background:#8a8094}.dot.off::after{display:none}
     @keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.8);opacity:.2}}
 
-    .widgets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;min-height:0}
-    .widget{
-      background:var(--card); border:1px solid var(--border-accent); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow);
-      min-width:0; display:flex; flex-direction:column; gap:14px;
-      transition:transform .32s cubic-bezier(.22,1,.36,1),border-color .32s ease,box-shadow .32s ease;
-      will-change:transform;
-    }
-    .widget:hover{transform:translate3d(0,-4px,0);border-color:#c38aff75;box-shadow:0 0 0 1px #c38aff22,0 20px 42px #00000055}
-    .widget-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-    .widget-label{font-size:12px;font-weight:600;color:#8f829b;letter-spacing:.02em}
-    .widget-value{font-size:30px;font-weight:800;letter-spacing:-.04em;line-height:1.1}
-    .widget-value.small{font-size:22px}
-    .widget-note{color:#b1a5be;font-size:13px;line-height:1.7;margin-top:auto}
-    .widget-big{font:700 40px/1 "Space Mono",monospace;letter-spacing:-.03em}
+    .side{display:flex;flex-direction:column;gap:18px}
+    .widget{background:#120b1a;border:1px solid #ffffff14;border-radius:12px;padding:18px 20px}
+    .widget-label{font-size:12px;font-weight:600;color:#8f829b;letter-spacing:.02em;margin-bottom:10px}
+    .widget-value{font-size:24px;font-weight:800;letter-spacing:-.03em}
+    .widget-sub{margin-top:8px;color:#b1a5be;font-size:13px;line-height:1.6}
     .weather-row{display:flex;align-items:center;gap:14px}
-    .weather-icon{width:44px;height:44px;color:#d7b6ff;animation:floatLogo 6s ease-in-out infinite}
-    .weather-temp{font-size:40px;font-weight:800;letter-spacing:-.05em;line-height:1}
-    .weather-city{color:#e9def8;font-size:16px;font-weight:700}
-    .weather-desc{color:#b1a5be;font-size:13px;line-height:1.6;margin-top:4px}
-
-    .list-panel{background:var(--card);border:1px solid var(--border-accent);border-radius:var(--radius);padding:26px 28px;box-shadow:var(--shadow)}
-    .rows{display:flex;flex-direction:column}
-    .row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid #ffffff10}
-    .row:last-child{border-bottom:0;padding-bottom:0}
-    .row:first-of-type{padding-top:0}
-    .row-key{color:#b8abc7;font-size:14px}
-    .row-val{font:13px "Space Mono",monospace;color:#efe8f8;text-align:right}
-    .row-val.ok{color:#8ee2ae}.row-val.warn{color:#e6c36a}
+    .weather-icon{width:42px;height:42px;color:#d7b6ff;animation:weatherFloat 6s ease-in-out infinite}
+    @keyframes weatherFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-4px,0)}}
+    .weather-temp{font-size:36px;font-weight:800;letter-spacing:-.05em;line-height:1}
+    .channel-big{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+    .channel-meta{margin-top:8px;color:#b1a5be;font-size:13px;line-height:1.6;word-break:break-word}
 
     .footer{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:2px 4px;color:#8f829b;font-size:12px;letter-spacing:.01em}
     .footer-right{display:flex;gap:18px;align-items:center}
     .footer strong{color:#cbb8de;font-weight:700}
+    .hint-key{padding:4px 8px;border-radius:6px;background:#1a1124;border:1px solid #ffffff18;color:#d8cae8;font-size:11px}
 
+    /* Overlay menu */
+    .overlay{position:fixed;inset:0;z-index:50;display:none}
+    .overlay.open{display:block}
+    .overlay-backdrop{position:absolute;inset:0;background:#05040899;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadeIn .28s ease both}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .overlay-panel{position:absolute;top:40px;left:56px;bottom:40px;width:min(520px,calc(100vw - 112px));background:linear-gradient(180deg,#130c1cf5,#0a070ef2);border:1px solid #ffffff22;border-radius:18px;box-shadow:0 24px 80px #00000066;padding:28px;display:flex;flex-direction:column;gap:18px;animation:menuIn .34s cubic-bezier(.22,1,.36,1) both}
+    @keyframes menuIn{from{opacity:0;transform:translate3d(-24px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+    .overlay-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid #ffffff14}
+    .overlay-title{margin:0;font-size:28px;font-weight:800;letter-spacing:-.04em}
+    .overlay-sub{margin-top:8px;color:#a99eb5;font-size:13px;line-height:1.6}
+    .menu-list{display:flex;flex-direction:column;gap:8px;overflow:auto;padding-right:4px}
+    .menu-item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 16px;border-radius:12px;border:1px solid transparent;background:transparent;color:#d8cde5;text-align:left;transition:transform .22s ease,background-color .22s ease,border-color .22s ease,box-shadow .22s ease}
+    .menu-item:hover{background:#ffffff08;transform:translate3d(3px,0,0)}
+    .menu-item.is-focused{outline:2px solid #daaeff;outline-offset:2px;background:linear-gradient(135deg,#2a183dcc,#1a1028cc);border-color:#c38aff55;box-shadow:0 0 0 3px #b478ff2a,0 0 28px #a34bff35}
+    .menu-item-main{display:flex;flex-direction:column;gap:4px}
+    .menu-item-name{font-size:15px;font-weight:700;color:#f3ecfb}
+    .menu-item-desc{font-size:12px;color:#9f93ab;line-height:1.5}
+    .menu-item-val{font:12px "Space Mono",monospace;color:#d9c8ef;white-space:nowrap}
+    .menu-section{display:none;flex-direction:column;gap:10px}
+    .menu-section.active{display:flex}
+    .back-row{display:flex;align-items:center;gap:10px;padding:10px 0;color:#cdb9e4;font-size:13px;font-weight:700}
+    .kv{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #ffffff10;font-size:14px}
+    .kv:last-child{border-bottom:0}.kv-k{color:#b8abc7}.kv-v{color:#efe8f8;font:12px "Space Mono",monospace;text-align:right}
+    .confirm{margin-top:auto;padding:16px;border:1px solid #e6c36a44;background:#2a2110cc;border-radius:12px;display:none}
+    .confirm.show{display:block;animation:fadeIn .2s ease both}
+    .confirm-text{margin:0 0 14px;color:#f0e3c8;font-size:14px;line-height:1.7}
+    .confirm-actions{display:flex;gap:10px}
+    .btn{padding:12px 16px;border-radius:10px;border:1px solid #ffffff22;background:#1a1124;color:#f3ecfb;font-size:13px;font-weight:700}
+    .btn.primary{background:#3a2058;border-color:#c38aff66}
+    .btn.danger{background:#3a1820;border-color:#ff9db066}
 
-    @media (max-width:1400px){.widgets{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media (max-width:1100px){.layout{grid-template-columns:1fr}.menu{flex-direction:row;flex-wrap:wrap}.menu-item{flex:1 1 180px}.menu-spacer,.menu-hint{display:none}}
-    @media (max-width:760px){.screen{padding:24px 20px}.top{flex-direction:column;align-items:flex-start}.top-right{align-items:flex-start}.date{text-align:left}.hero{flex-direction:column;align-items:flex-start}.hero-side{align-items:flex-start}.widgets{grid-template-columns:1fr}.footer{flex-direction:column;align-items:flex-start}}
+    @media (max-width:1100px){.main{grid-template-columns:1fr}}
+    @media (max-width:760px){.screen{padding:24px 20px}.top{flex-direction:column;align-items:flex-start}.date{text-align:left}.footer{flex-direction:column;align-items:flex-start}.overlay-panel{left:20px;right:20px;width:auto}}
   </style>
 </head>
 <body>
-  <div class="screen">
+  <div class="screen" id="screen" data-mode="player">
     <div class="glow glow-a" aria-hidden="true"></div>
     <div class="glow glow-b" aria-hidden="true"></div>
 
@@ -168,219 +121,206 @@
       </div>
     </header>
 
-    <div class="layout">
-      <nav class="menu" aria-label="Меню">
-        <button class="menu-item is-active is-focused" data-view="home" data-nav="0">
-          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
-          <span>Главная</span>
-        </button>
-        <button class="menu-item" data-view="iptv" data-nav="1">
-          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="5" width="19" height="12" rx="2"/><path d="M8 20h8"/><path d="M10 9l4 2.5-4 2.5z" fill="currentColor" stroke="none"/></svg>
-          <span>IPTV</span>
-        </button>
-        <button class="menu-item" data-view="network" data-nav="2">
-          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 20v-5"/><path d="M8 10a5.5 5.5 0 0 1 8 0"/><path d="M5 7a9.5 9.5 0 0 1 14 0"/><circle cx="12" cy="18.5" r="1" fill="currentColor" stroke="none"/></svg>
-          <span>Сеть</span>
-        </button>
-        <button class="menu-item" data-view="system" data-nav="3">
-          <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v3M12 18v3M4.2 7.2l2.1 1.2M17.7 15.6l2.1 1.2M3 12h3M18 12h3M4.2 16.8l2.1-1.2M17.7 8.4l2.1-1.2"/><circle cx="12" cy="12" r="3.5"/></svg>
-          <span>Система</span>
-        </button>
-        <div class="menu-spacer"></div>
-        <div class="menu-hint">↑ ↓ меню<br>OK / Enter выбрать</div>
-      </nav>
+    <main class="main">
+      <section class="panel hero">
+        <div>
+          <h1 class="hero-title" id="heroTitle">Режим <span class="accent">плеера</span></h1>
+          <p class="hero-text" id="heroText">Поток запускается и управляется из веб-панели.</p>
+        </div>
+        <div>
+          <div class="channel-big" id="mainLine">Нет активного потока</div>
+          <div class="channel-meta" id="mainMeta">Откройте веб-панель и укажите источник.</div>
+          <div class="status-row">
+            <span class="pill"><span class="dot" id="netDot"></span><span id="netText">Сеть: ожидание</span></span>
+            <span class="pill"><span class="dot warn" id="playDot"></span><span id="playText">Ожидание</span></span>
+          </div>
+        </div>
+      </section>
 
-      <main class="main">
-        <section class="view is-active" id="view-home">
-          <div class="hero">
+      <aside class="side">
+        <div class="widget">
+          <div class="widget-label">Погода</div>
+          <div class="weather-row">
+            <div class="weather-icon" id="weatherIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+            </div>
             <div>
-              <h1 class="hero-title">VIP1003G <span class="accent">готов</span><span style="color:#c795ff">.</span></h1>
-              <p class="hero-text">Управление сетью, воспроизведением и системой — с пульта или через веб-панель в локальной сети.</p>
-            </div>
-            <div class="hero-side">
-              <span class="status-pill"><span class="dot ok-static"></span>Система работает</span>
-              <span class="status-pill" id="netPill"><span class="dot warn" id="netDot"></span><span id="netPillText">Сеть: ожидание</span></span>
+              <div class="weather-temp" id="weatherTemp">--°</div>
+              <div class="widget-sub" id="weatherCity" style="margin-top:4px">Определение местоположения…</div>
             </div>
           </div>
-
-          <div class="widgets">
-            <article class="widget">
-              <div class="widget-head">
-                <span class="widget-label">Погода</span>
-              </div>
-              <div class="weather-row">
-                <div class="weather-icon" id="weatherIcon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
-                </div>
-                <div>
-                  <div class="weather-temp" id="weatherTemp">--°</div>
-                </div>
-              </div>
-              <div>
-                <div class="weather-city" id="weatherCity">Определение местоположения…</div>
-                <div class="weather-desc" id="weatherDesc">Загрузка погоды</div>
-              </div>
-            </article>
-
-            <article class="widget">
-              <div class="widget-head">
-                <span class="widget-label">Сеть</span>
-              </div>
-              <div class="widget-value small" id="ipValue">—</div>
-              <div class="widget-note" id="netNote">Подключение к локальной сети</div>
-            </article>
-
-            <article class="widget">
-              <div class="widget-head">
-                <span class="widget-label">Аптайм</span>
-              </div>
-              <div class="widget-big" id="uptime">00:00:00</div>
-              <div class="widget-note">С момента запуска</div>
-            </article>
-
-            <article class="widget">
-              <div class="widget-head">
-                <span class="widget-label">Плеер</span>
-              </div>
-              <div class="widget-value small" id="playerState">Ожидание</div>
-              <div class="widget-note" id="playerNote">Поток не запущен</div>
-            </article>
-          </div>
-        </section>
-
-        <section class="view" id="view-iptv">
-          <div class="hero">
-            <div>
-              <h1 class="hero-title">Воспроизведение <span class="accent">потока</span></h1>
-              <p class="hero-text">Запуск и состояние потока. Управление источниками доступно в веб-панели.</p>
-            </div>
-            <div class="hero-side">
-              <span class="status-pill"><span class="dot warn"></span><span id="iptvStatus">Нет активного потока</span></span>
-            </div>
-          </div>
-          <div class="list-panel">
-            <div class="rows">
-              <div class="row"><span class="row-key">Состояние</span><span class="row-val warn" id="iptvState">Ожидание</span></div>
-              <div class="row"><span class="row-key">Источник</span><span class="row-val" id="iptvSource">—</span></div>
-              <div class="row"><span class="row-key">Формат</span><span class="row-val" id="iptvFormat">—</span></div>
-              <div class="row"><span class="row-key">Буфер</span><span class="row-val" id="iptvBuffer">—</span></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="view" id="view-network">
-          <div class="hero">
-            <div>
-              <h1 class="hero-title">Подключение <span class="accent">устройства</span></h1>
-              <p class="hero-text">Адрес устройства и доступ к веб-панели.</p>
-            </div>
-            <div class="hero-side">
-              <span class="status-pill"><span class="dot" id="netDot2"></span><span id="netStatus2">Подключено</span></span>
-            </div>
-          </div>
-          <div class="list-panel">
-            <div class="rows">
-              <div class="row"><span class="row-key">IP-адрес</span><span class="row-val" id="netIp">—</span></div>
-              <div class="row"><span class="row-key">Хост</span><span class="row-val" id="netHost">vip1003g.local</span></div>
-              <div class="row"><span class="row-key">Веб-панель</span><span class="row-val" id="netUrl">http://vip1003g.local/</span></div>
-              <div class="row"><span class="row-key">Режим</span><span class="row-val">DHCP</span></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="view" id="view-system">
-          <div class="hero">
-            <div>
-              <h1 class="hero-title">Состояние <span class="accent">прошивки</span></h1>
-              <p class="hero-text">Модель, версия прошивки и состояние устройства.</p>
-            </div>
-            <div class="hero-side">
-              <span class="status-pill"><span class="dot ok-static"></span>Работает нормально</span>
-            </div>
-          </div>
-          <div class="list-panel">
-            <div class="rows">
-              <div class="row"><span class="row-key">Модель</span><span class="row-val">Motorola VIP1003G</span></div>
-              <div class="row"><span class="row-key">Прошивка</span><span class="row-val">0.1.0</span></div>
-              <div class="row"><span class="row-key">Панель управления</span><span class="row-val">Веб + экран</span></div>
-              <div class="row"><span class="row-key">Автор</span><span class="row-val">TheDayG0ne</span></div>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
+          <div class="widget-sub" id="weatherDesc">Загрузка погоды</div>
+        </div>
+        <div class="widget">
+          <div class="widget-label">Сеть</div>
+          <div class="widget-value" id="ipValue">—</div>
+          <div class="widget-sub" id="netNote">Локальная сеть</div>
+        </div>
+        <div class="widget">
+          <div class="widget-label">Адрес панели</div>
+          <div class="widget-value" style="font-size:18px" id="uiAddr">http://vip1003g.local/</div>
+          <div class="widget-sub">Настройки, режимы и управление</div>
+        </div>
+      </aside>
+    </main>
 
     <footer class="footer">
-      <span>© <span id="year"></span> <strong>TheDayG0ne</strong>  /  thedayg0ne.ru</span>
+      <span>© <span id="year"></span> <strong>TheDayG0ne</strong> / thedayg0ne.ru</span>
       <div class="footer-right">
+        <span><span class="hint-key">MENU</span> меню</span>
+        <span><span class="hint-key">OK</span> выбрать</span>
         <span id="footerHost">vip1003g.local</span>
-        <span>HDMI 1080p</span>
       </div>
     </footer>
   </div>
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="overlay-backdrop" id="overlayBackdrop"></div>
+    <div class="overlay-panel" role="dialog" aria-modal="true" aria-label="Меню">
+      <div class="overlay-head">
+        <div>
+          <h2 class="overlay-title" id="menuTitle">Меню</h2>
+          <div class="overlay-sub" id="menuSub">Настройки и информация о приставке</div>
+        </div>
+        <div class="widget-sub" style="margin:0"><span class="hint-key">BACK</span> назад</div>
+      </div>
+
+      <div class="menu-section active" id="menu-root">
+        <div class="menu-list" id="menuList">
+          <button class="menu-item is-focused" data-menu="screen">
+            <span class="menu-item-main"><span class="menu-item-name">Экран</span><span class="menu-item-desc">Параметры отображения</span></span>
+            <span class="menu-item-val">›</span>
+          </button>
+          <button class="menu-item" data-menu="network">
+            <span class="menu-item-main"><span class="menu-item-name">Сеть</span><span class="menu-item-desc">Подключение и адрес панели</span></span>
+            <span class="menu-item-val" id="menuNetVal">—</span>
+          </button>
+          <button class="menu-item" data-menu="reboot">
+            <span class="menu-item-main"><span class="menu-item-name">Перезагрузка</span><span class="menu-item-desc">Перезапуск приставки</span></span>
+            <span class="menu-item-val">›</span>
+          </button>
+          <button class="menu-item" data-menu="about">
+            <span class="menu-item-main"><span class="menu-item-name">О прошивке</span><span class="menu-item-desc">Версия и устройство</span></span>
+            <span class="menu-item-val">›</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-section" id="menu-screen">
+        <button class="back-row" data-back="root">← Назад</button>
+        <div class="kv"><span class="kv-k">Разрешение</span><span class="kv-v">1920 × 1080</span></div>
+        <div class="kv"><span class="kv-k">Режим</span><span class="kv-v" id="menuMode">Плеер</span></div>
+        <div class="kv"><span class="kv-k">Виджеты (киоск)</span><span class="kv-v" id="menuWidgets">Показаны</span></div>
+        <div class="kv"><span class="kv-k">Анимации</span><span class="kv-v">Включены</span></div>
+      </div>
+
+      <div class="menu-section" id="menu-network">
+        <button class="back-row" data-back="root">← Назад</button>
+        <div class="kv"><span class="kv-k">Состояние</span><span class="kv-v" id="menuNetState">—</span></div>
+        <div class="kv"><span class="kv-k">Хост</span><span class="kv-v" id="menuHost">vip1003g.local</span></div>
+        <div class="kv"><span class="kv-k">Адрес панели</span><span class="kv-v" id="menuUrl">http://vip1003g.local/</span></div>
+        <div class="kv"><span class="kv-k">Режим IP</span><span class="kv-v">DHCP</span></div>
+      </div>
+
+      <div class="menu-section" id="menu-reboot">
+        <button class="back-row" data-back="root">← Назад</button>
+        <div class="kv"><span class="kv-k">Действие</span><span class="kv-v">Перезагрузка</span></div>
+        <p class="confirm-text" style="margin:8px 0 0">Перезагрузка прервёт воспроизведение. Подтвердите действие.</p>
+        <div class="confirm-actions" style="margin-top:16px">
+          <button class="btn danger" id="rebootConfirm">Перезагрузить</button>
+          <button class="btn" id="rebootCancel">Отмена</button>
+        </div>
+        <div class="confirm" id="rebootNote"><p class="confirm-text" id="rebootNoteText" style="margin:0">Команда перезагрузки отправлена.</p></div>
+      </div>
+
+      <div class="menu-section" id="menu-about">
+        <button class="back-row" data-back="root">← Назад</button>
+        <div class="kv"><span class="kv-k">Устройство</span><span class="kv-v">Motorola VIP1003G</span></div>
+        <div class="kv"><span class="kv-k">Прошивка</span><span class="kv-v">0.1.0</span></div>
+        <div class="kv"><span class="kv-k">Панель</span><span class="kv-v">Веб + экран</span></div>
+        <div class="kv"><span class="kv-k">Автор</span><span class="kv-v">TheDayG0ne</span></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (() => {
       'use strict';
       const $ = (id) => document.getElementById(id);
       const pad = (n) => String(n).padStart(2, '0');
+      const screen = $('screen');
 
-      // Clock / date
       function tickClock() {
         const d = new Date();
         $('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
         $('date').textContent = d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       }
 
-      // Uptime
-      let uptime = 0;
-      function tickUptime() {
-        uptime += 1;
-        const h = Math.floor(uptime / 3600);
-        const m = Math.floor((uptime % 3600) / 60);
-        const s = uptime % 60;
-        $('uptime').textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+      function readConfig() {
+        try {
+          const raw = localStorage.getItem('vip1003g.screen') || localStorage.getItem('vip1003g.config');
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) { return null; }
       }
 
-      // Network info
       function setNetwork() {
         const host = (location.hostname && location.hostname.length) ? location.hostname : 'vip1003g.local';
         const url = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.protocol + '//' + host + '/') : 'http://vip1003g.local/';
         $('ipValue').textContent = host;
-        $('netUrl').textContent = url;
-        $('netHost').textContent = host;
-        $('netIp').textContent = host;
+        $('uiAddr').textContent = url;
         $('footerHost').textContent = host;
+        $('menuHost').textContent = host;
+        $('menuUrl').textContent = url;
+        $('menuNetVal').textContent = host;
         const online = navigator.onLine !== false;
-        $('netPillText').textContent = online ? 'Сеть: подключено' : 'Сеть: нет соединения';
+        $('netText').textContent = online ? 'Сеть: подключено' : 'Сеть: нет соединения';
         $('netDot').className = 'dot' + (online ? '' : ' off');
-        $('netDot2').className = 'dot' + (online ? '' : ' off');
-        $('netStatus2').textContent = online ? 'Подключено' : 'Нет соединения';
-        $('netNote').textContent = online ? 'Локальная сеть доступна' : 'Проверьте подключение кабеля';
+        $('menuNetState').textContent = online ? 'Подключено' : 'Нет соединения';
+        $('netNote').textContent = online ? 'Локальная сеть доступна' : 'Проверьте подключение';
       }
 
-      // Weather (Open-Meteo, no API key)
-      const WEATHER_CODES = {
-        0: ['Ясно', 'sun'],
-        1: ['Преимущественно ясно', 'sun'], 2: ['Переменная облачность', 'cloud-sun'], 3: ['Пасмурно', 'cloud'],
-        45: ['Туман', 'fog'], 48: ['Туман', 'fog'],
-        51: ['Морось', 'drizzle'], 53: ['Морось', 'drizzle'], 55: ['Морось', 'drizzle'],
-        61: ['Небольшой дождь', 'rain'], 63: ['Дождь', 'rain'], 65: ['Сильный дождь', 'rain'],
-        71: ['Небольшой снег', 'snow'], 73: ['Снег', 'snow'], 75: ['Сильный снег', 'snow'],
-        80: ['Ливень', 'rain'], 81: ['Ливень', 'rain'], 82: ['Сильный ливень', 'rain'],
-        95: ['Гроза', 'storm']
-      };
+      function applyMode() {
+        const cfg = readConfig() || {};
+        const mode = cfg.mode || 'player';
+        screen.dataset.mode = mode;
+        $('menuMode').textContent = mode === 'tv' ? 'ТВ' : mode === 'kiosk' ? 'Киоск' : 'Плеер';
+        const kiosk = cfg.kiosk || {};
+        $('menuWidgets').textContent = kiosk.widgets === false ? 'Скрыты' : 'Показаны';
 
+        if (mode === 'tv') {
+          $('heroTitle').innerHTML = 'Режим <span class="accent">ТВ</span>';
+          $('heroText').textContent = 'Каналы из M3U-плейлиста. Переключение каналов из веб-панели или пультом.';
+          const ch = cfg.channel;
+          $('mainLine').textContent = ch ? (ch.name || 'Канал') : 'Плейлист не выбран';
+          $('mainMeta').textContent = ch ? ch.url : 'Загрузите M3U-плейлист в веб-панели.';
+        } else if (mode === 'kiosk') {
+          $('heroTitle').innerHTML = 'Режим <span class="accent">киоска</span>';
+          $('heroText').textContent = 'Контент воспроизводится циклично. Управление из веб-панели.';
+          $('mainLine').textContent = kiosk.running ? (kiosk.type === 'images' ? 'Показ изображений' : 'Воспроизведение контента') : 'Киоск остановлен';
+          $('mainMeta').textContent = kiosk.url || 'Укажите URL контента в веб-панели.';
+        } else {
+          $('heroTitle').innerHTML = 'Режим <span class="accent">плеера</span>';
+          $('heroText').textContent = 'Поток запускается и управляется из веб-панели.';
+          $('mainLine').textContent = cfg.playing ? 'Воспроизведение' : 'Нет активного потока';
+          $('mainMeta').textContent = cfg.url || 'Откройте веб-панель и укажите источник.';
+        }
+
+        const playing = !!cfg.playing || (mode === 'kiosk' && !!kiosk.running);
+        $('playText').textContent = playing ? 'Воспроизведение' : 'Ожидание';
+        $('playDot').className = 'dot' + (playing ? '' : ' warn');
+      }
+
+      // Weather
+      const WEATHER_CODES = {0:['Ясно','sun'],1:['Преимущественно ясно','sun'],2:['Переменная облачность','cloud-sun'],3:['Пасмурно','cloud'],45:['Туман','fog'],48:['Туман','fog'],51:['Морось','drizzle'],53:['Морось','drizzle'],55:['Морось','drizzle'],61:['Небольшой дождь','rain'],63:['Дождь','rain'],65:['Сильный дождь','rain'],71:['Небольшой снег','snow'],73:['Снег','snow'],75:['Сильный снег','snow'],80:['Ливень','rain'],81:['Ливень','rain'],82:['Сильный ливень','rain'],95:['Гроза','storm']};
       function weatherIconSvg(kind) {
-        const common = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"';
-        if (kind === 'cloud') return `<svg ${common}><path d="M7 18h10a4 4 0 0 0 0-8h-.5A5.5 5.5 0 0 0 6 8.5 3.5 3.5 0 0 0 7 18z"/></svg>`;
-        if (kind === 'rain' || kind === 'drizzle') return `<svg ${common}><path d="M7 15h9a4 4 0 0 0 0-8h-.5A5.5 5.5 0 0 0 5.8 6.8 3.5 3.5 0 0 0 7 15z"/><path d="M8 18l-1 2M12 18l-1 2M16 18l-1 2"/></svg>`;
-        if (kind === 'snow') return `<svg ${common}><path d="M7 14h9a4 4 0 0 0 0-8h-.5A5.5 5.5 0 0 0 5.8 5.8 3.5 3.5 0 0 0 7 14z"/><path d="M8 17h.01M12 19h.01M16 17h.01" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-        if (kind === 'storm') return `<svg ${common}><path d="M7 14h9a4 4 0 0 0 0-8h-.5A5.5 5.5 0 0 0 5.8 5.8 3.5 3.5 0 0 0 7 14z"/><path d="M13 14l-2 4h3l-2 4"/></svg>`;
-        if (kind === 'fog') return `<svg ${common}><path d="M4 10h16M6 14h12M8 18h8"/></svg>`;
-        if (kind === 'cloud-sun') return `<svg ${common}><circle cx="9" cy="9" r="2.5"/><path d="M9 2.5V4M9 14v1.5M2.5 9H4M14 9h1.5M4.2 4.2l1.1 1.1M12.7 12.7l1.1 1.1M4.2 13.8l1.1-1.1M12.7 5.3l1.1-1.1"/><path d="M10 18h8a3 3 0 0 0 0-6h-.4A4.2 4.2 0 0 0 9.8 10 2.8 2.8 0 0 0 10 18z"/></svg>`;
-        return `<svg ${common}><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>`;
+        const c = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"';
+        if (kind === 'cloud') return `<svg ${c}><path d="M7 18h10a4 4 0 0 0 0-8h-.5A5.5 5.5 0 0 0 6 8.5 3.5 3.5 0 0 0 7 18z"/></svg>`;
+        if (kind === 'rain' || kind === 'drizzle') return `<svg ${c}><path d="M7 15h9a4 4 0 0 0 0-8h-.5A5.5 5.5 0 0 0 5.8 6.8 3.5 3.5 0 0 0 7 15z"/><path d="M8 18l-1 2M12 18l-1 2M16 18l-1 2"/></svg>`;
+        if (kind === 'snow') return `<svg ${c}><path d="M7 14h9a4 4 0 0 0 0-8h-.5A5.5 5.5 0 0 0 5.8 5.8 3.5 3.5 0 0 0 7 14z"/><path d="M8 17h.01M12 19h.01M16 17h.01" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+        if (kind === 'storm') return `<svg ${c}><path d="M7 14h9a4 4 0 0 0 0-8h-.5A5.5 5.5 0 0 0 5.8 5.8 3.5 3.5 0 0 0 7 14z"/><path d="M13 14l-2 4h3l-2 4"/></svg>`;
+        if (kind === 'fog') return `<svg ${c}><path d="M4 10h16M6 14h12M8 18h8"/></svg>`;
+        if (kind === 'cloud-sun') return `<svg ${c}><circle cx="9" cy="9" r="2.5"/><path d="M9 2.5V4M9 14v1.5M2.5 9H4M14 9h1.5M4.2 4.2l1.1 1.1M12.7 12.7l1.1 1.1M4.2 13.8l1.1-1.1M12.7 5.3l1.1-1.1"/><path d="M10 18h8a3 3 0 0 0 0-6h-.4A4.2 4.2 0 0 0 9.8 10 2.8 2.8 0 0 0 10 18z"/></svg>`;
+        return `<svg ${c}><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>`;
       }
-
       async function loadWeather(lat, lon, label) {
         try {
           const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) + '&current=temperature_2m,weather_code&timezone=auto';
@@ -399,86 +339,105 @@
           $('weatherDesc').textContent = 'Нет данных о погоде';
         }
       }
-
-      async function detectWeather() {
-        const fallback = () => {
-          $('weatherCity').textContent = 'Погода';
-          $('weatherDesc').textContent = 'Геолокация недоступна';
-          $('weatherTemp').textContent = '--°';
-        };
-
-        if (!('geolocation' in navigator)) {
-          fallback();
-          return;
-        }
-
+      function detectWeather() {
+        if (!('geolocation' in navigator)) { loadWeather(55.7558, 37.6173, 'Москва'); return; }
         navigator.geolocation.getCurrentPosition(async (pos) => {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
           let label = 'Ваше местоположение';
           try {
-            const geo = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) + '&localityLanguage=ru', { cache: 'no-store' });
-            if (geo.ok) {
-              const g = await geo.json();
-              label = g.city || g.locality || g.principalSubdivision || label;
-            }
-          } catch (_) { /* keep fallback label */ }
-          loadWeather(lat, lon, label);
-        }, () => {
-          // No permission / unavailable: try a neutral default (Moscow) so widget is still useful
-          loadWeather(55.7558, 37.6173, 'Москва');
-        }, { timeout: 5000, maximumAge: 600000, enableHighAccuracy: false });
+            const geo = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(pos.coords.latitude) + '&longitude=' + encodeURIComponent(pos.coords.longitude) + '&localityLanguage=ru', { cache: 'no-store' });
+            if (geo.ok) { const g = await geo.json(); label = g.city || g.locality || g.principalSubdivision || label; }
+          } catch (_) {}
+          loadWeather(pos.coords.latitude, pos.coords.longitude, label);
+        }, () => loadWeather(55.7558, 37.6173, 'Москва'), { timeout: 5000, maximumAge: 600000, enableHighAccuracy: false });
       }
-
-      // Menu / remote navigation
-      const menuItems = Array.from(document.querySelectorAll('.menu-item[data-view]'));
-      const views = Array.from(document.querySelectorAll('.view'));
+      // Menu
+      const overlay = $('overlay');
+      const sections = ['root','screen','network','reboot','about'];
+      let menuOpen = false;
+      let menuSection = 'root';
       let focusIndex = 0;
 
-      function showView(name) {
-        views.forEach(v => v.classList.toggle('is-active', v.id === 'view-' + name));
-        menuItems.forEach((btn, i) => {
-          const active = btn.dataset.view === name;
-          btn.classList.toggle('is-active', active);
-          btn.setAttribute('aria-current', active ? 'page' : 'false');
-          if (active) focusIndex = i;
+      function visibleMenuItems() {
+        return Array.from(document.querySelectorAll('#menu-' + menuSection + ' .menu-item, #menu-' + menuSection + ' [data-back], #menu-' + menuSection + ' #rebootConfirm, #menu-' + menuSection + ' #rebootCancel'))
+          .filter(el => el.offsetParent !== null);
+      }
+
+      function setMenuFocus(index) {
+        const items = visibleMenuItems();
+        if (!items.length) return;
+        focusIndex = Math.max(0, Math.min(items.length - 1, index));
+        items.forEach((el, i) => el.classList.toggle('is-focused', i === focusIndex));
+        items[focusIndex].focus({ preventScroll: true });
+      }
+
+      function showMenuSection(name) {
+        menuSection = name;
+        sections.forEach(s => {
+          const el = $('menu-' + s);
+          if (el) el.classList.toggle('active', s === name);
         });
-        const screen = document.querySelector('.screen');
-        if (screen) screen.dataset.view = name;
+        $('menuTitle').textContent = name === 'root' ? 'Меню' :
+          name === 'screen' ? 'Экран' :
+          name === 'network' ? 'Сеть' :
+          name === 'reboot' ? 'Перезагрузка' : 'О прошивке';
+        $('menuSub').textContent = name === 'root' ? 'Настройки и информация о приставке' :
+          name === 'screen' ? 'Параметры отображения' :
+          name === 'network' ? 'Подключение и адрес панели' :
+          name === 'reboot' ? 'Требуется подтверждение' : 'Информация об устройстве';
+        focusIndex = 0;
+        setTimeout(() => setMenuFocus(0), 0);
       }
 
-      function setFocus(index) {
-        const max = menuItems.length - 1;
-        focusIndex = Math.max(0, Math.min(max, index));
-        menuItems.forEach((btn, i) => btn.classList.toggle('is-focused', i === focusIndex));
-        menuItems[focusIndex].focus({ preventScroll: true });
+      function openMenu() {
+        menuOpen = true;
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        showMenuSection('root');
+      }
+      function closeMenu() {
+        menuOpen = false;
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+        $('rebootNote').classList.remove('show');
       }
 
-      menuItems.forEach((btn, i) => {
-        btn.addEventListener('click', () => { setFocus(i); showView(btn.dataset.view); });
-        btn.addEventListener('mouseenter', () => setFocus(i));
-      });
+      function activateFocused() {
+        const items = visibleMenuItems();
+        const el = items[focusIndex];
+        if (!el) return;
+        if (el.dataset.back) { showMenuSection(el.dataset.back); return; }
+        if (el.dataset.menu) { showMenuSection(el.dataset.menu); return; }
+        if (el.id === 'rebootConfirm') {
+          $('rebootNote').classList.add('show');
+          $('rebootNoteText').textContent = 'Команда перезагрузки отправлена.';
+          // Real firmware would call local endpoint; here we just show confirmation.
+          return;
+        }
+        if (el.id === 'rebootCancel') { showMenuSection('root'); return; }
+      }
+
+      document.querySelectorAll('[data-menu]').forEach(btn => btn.addEventListener('click', () => { showMenuSection(btn.dataset.menu); }));
+      document.querySelectorAll('[data-back]').forEach(btn => btn.addEventListener('click', () => { showMenuSection(btn.dataset.back || 'root'); }));
+      $('overlayBackdrop').addEventListener('click', closeMenu);
+      $('rebootCancel').addEventListener('click', () => showMenuSection('root'));
+      $('rebootConfirm').addEventListener('click', () => { $('rebootNote').classList.add('show'); $('rebootNoteText').textContent = 'Команда перезагрузки отправлена.'; });
+
+      function isMenuKey(key) {
+        return key === 'ContextMenu' || key === 'Menu' || key === 'SoftLeft' || key === 'F1' || key === 'm' || key === 'M';
+      }
 
       document.addEventListener('keydown', (e) => {
         const key = e.key;
-        if (key === 'ArrowDown') { e.preventDefault(); setFocus(focusIndex + 1); return; }
-        if (key === 'ArrowUp') { e.preventDefault(); setFocus(focusIndex - 1); return; }
-        if (key === 'Enter' || key === 'OK' || key === ' ') {
-          e.preventDefault();
-          const btn = menuItems[focusIndex];
-          if (btn) showView(btn.dataset.view);
-          return;
-        }
-        if (key === 'ArrowRight') {
-          e.preventDefault();
-          const btn = menuItems[focusIndex];
-          if (btn) showView(btn.dataset.view);
-          return;
-        }
+        if (isMenuKey(key)) { e.preventDefault(); menuOpen ? closeMenu() : openMenu(); return; }
+        if (!menuOpen) return;
+        if (key === 'ArrowDown') { e.preventDefault(); setMenuFocus(focusIndex + 1); return; }
+        if (key === 'ArrowUp') { e.preventDefault(); setMenuFocus(focusIndex - 1); return; }
+        if (key === 'Enter' || key === 'OK' || key === ' ') { e.preventDefault(); activateFocused(); return; }
+        if (key === 'ArrowRight') { e.preventDefault(); activateFocused(); return; }
         if (key === 'ArrowLeft' || key === 'Backspace' || key === 'Escape' || key === 'BrowserBack') {
-          // keep focus on menu; Back is reserved for future screen stack
           e.preventDefault();
-          setFocus(focusIndex);
+          if (menuSection !== 'root') showMenuSection('root'); else closeMenu();
+          return;
         }
       });
 
@@ -486,14 +445,14 @@
       $('year').textContent = String(new Date().getFullYear());
       tickClock();
       setNetwork();
-      setFocus(0);
-      showView('home');
-      setInterval(tickClock, 1000);
-      setInterval(tickUptime, 1000);
+      applyMode();
       detectWeather();
+      setInterval(tickClock, 1000);
+      setInterval(applyMode, 1500); // pick up mode changes from web panel
       setInterval(detectWeather, 10 * 60 * 1000);
       window.addEventListener('online', setNetwork);
       window.addEventListener('offline', setNetwork);
+      window.addEventListener('storage', (e) => { if (e.key === 'vip1003g.screen' || e.key === 'vip1003g.config') applyMode(); });
     })();
   </script>
 </body>

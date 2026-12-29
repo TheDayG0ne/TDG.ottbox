@@ -360,86 +360,161 @@
               <article class="panel reveal">
                 <div class="panel-head">
                   <div>
-                    <p class="kicker">Источник потока</p>
-                    <h2 class="panel-title">Воспроизведение <span class="accent">потока</span></h2>
+                    <p class="kicker">Режим</p>
+                    <h2 class="panel-title">Режим <span class="accent">работы</span></h2>
                   </div>
-                  <span class="badge badge-live" id="mediaBadge"><span class="dot dot-ok inline"></span>PLAYING</span>
+                  <span class="badge" id="modeBadge"><span class="dot dot-ok inline"></span><span id="modeBadgeText">Плеер</span></span>
                 </div>
 
-                <form class="form" id="playerForm" autocomplete="off">
-                  <div class="field">
-                    <label class="label" for="streamUrl">URL потока</label>
-                    <input class="input mono" id="streamUrl" type="text" value="http://192.168.1.10:8080/stream.ts" placeholder="http://... / rtsp://... / udp://@...">
-                    <p class="field-hint">Поддерживаются HTTP/HTTPS, RTSP, UDP (multicast), HLS (.m3u8).</p>
-                  </div>
-                  <div class="form-actions">
-                    <button type="submit" class="button primary" id="playBtn">
-                      <svg class="btn-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 6.5v11l9-5.5z"/></svg>
-                      <span>Запустить</span>
-                    </button>
-                    <button type="button" class="button" id="stopBtn">
-                      <svg class="btn-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
-                      <span>Остановить</span>
-                    </button>
-                  </div>
-                  <p class="form-status" id="playerStatus" role="status" aria-live="polite"></p>
-                </form>
+                <div class="mode-switch" id="modeSwitch">
+                  <button class="mode-btn" type="button" data-mode="tv">
+                    <span class="mode-btn-name">ТВ</span>
+                    <span class="mode-btn-desc">Плейлисты M3U и каналы</span>
+                  </button>
+                  <button class="mode-btn active" type="button" data-mode="player">
+                    <span class="mode-btn-name">Плеер</span>
+                    <span class="mode-btn-desc">Поток по ссылке</span>
+                  </button>
+                  <button class="mode-btn" type="button" data-mode="kiosk">
+                    <span class="mode-btn-name">Киоск</span>
+                    <span class="mode-btn-desc">Цикл контента и виджеты</span>
+                  </button>
+                </div>
+                <p class="field-hint" id="modeHint">Режим управляет тем, что показывается на экране приставки.</p>
 
                 <div class="divider"></div>
 
-                <div class="panel-subhead">
-                  <p class="kicker">Сохранённые потоки</p>
-                </div>
-                <ul class="playlist" id="playlist">
-                  <li class="playlist-item active" data-url="http://192.168.1.10:8080/stream.ts">
-                    <span class="playlist-icon" aria-hidden="true">▶</span>
-                    <div class="playlist-body">
-                      <div class="playlist-name">Локальный стрим</div>
-                      <div class="playlist-url">http://192.168.1.10:8080/stream.ts</div>
-                    </div>
-                    <span class="playlist-tag">HTTP</span>
-                  </li>
-                  <li class="playlist-item" data-url="rtsp://192.168.1.20:554/live/ch1">
-                    <span class="playlist-icon" aria-hidden="true">▶</span>
-                    <div class="playlist-body">
-                      <div class="playlist-name">IP-камера / RTSP</div>
-                      <div class="playlist-url">rtsp://192.168.1.20:554/live/ch1</div>
-                    </div>
-                    <span class="playlist-tag">RTSP</span>
-                  </li>
-                  <li class="playlist-item" data-url="udp://@239.255.0.1:1234">
-                    <span class="playlist-icon" aria-hidden="true">▶</span>
-                    <div class="playlist-body">
-                      <div class="playlist-name">Multicast UDP</div>
-                      <div class="playlist-url">udp://@239.255.0.1:1234</div>
-                    </div>
-                    <span class="playlist-tag">UDP</span>
-                  </li>
-                  <li class="playlist-item" data-url="http://example.com/live/playlist.m3u8">
-                    <span class="playlist-icon" aria-hidden="true">▶</span>
-                    <div class="playlist-body">
-                      <div class="playlist-name">HLS плейлист</div>
-                      <div class="playlist-url">http://example.com/live/playlist.m3u8</div>
-                    </div>
-                    <span class="playlist-tag">HLS</span>
-                  </li>
-                </ul>
-
-                <div class="collapse" id="urlHelp">
-                  <button class="collapse-toggle" type="button" aria-expanded="false" aria-controls="urlHelpBody" id="urlHelpToggle">
-                    <span class="collapse-toggle-label">Примеры URL</span>
-                    <svg class="collapse-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                  </button>
-                  <div class="collapse-body" id="urlHelpBody" role="region" aria-label="Примеры URL">
-                    <div class="collapse-body-inner">
-                      <ul class="hint-list">
-                        <li><span class="hint-key">HTTP/TS</span><code>http://host:8080/stream.ts</code></li>
-                        <li><span class="hint-key">HLS</span><code>http://host/live/playlist.m3u8</code></li>
-                        <li><span class="hint-key">RTSP</span><code>rtsp://host:554/live/ch1</code></li>
-                        <li><span class="hint-key">UDP</span><code>udp://@239.255.0.1:1234</code></li>
-                      </ul>
+                <!-- TV mode -->
+                <div class="mode-panel" id="modePanel-tv">
+                  <div class="panel-subhead">
+                    <p class="kicker">ТВ</p>
+                  </div>
+                  <div class="field">
+                    <label class="label" for="m3uFile">Плейлист M3U</label>
+                    <input class="input" id="m3uFile" type="file" accept=".m3u,.m3u8,text/plain">
+                    <p class="field-hint">Загрузите .m3u/.m3u8 плейлист. Каналы появятся в списке.</p>
+                  </div>
+                  <div class="field">
+                    <label class="label" for="m3uUrl">Или URL плейлиста</label>
+                    <div class="inline-row">
+                      <input class="input mono" id="m3uUrl" type="text" placeholder="http://example.com/playlist.m3u8">
+                      <button type="button" class="button" id="loadM3uUrl">Загрузить</button>
                     </div>
                   </div>
+                  <div class="channel-list" id="channelList">
+                    <div class="empty-note" id="channelEmpty">Плейлист не загружен.</div>
+                  </div>
+                  <div class="form-actions">
+                    <button type="button" class="button small" id="prevChannel">Предыдущий канал</button>
+                    <button type="button" class="button small primary" id="nextChannel">Следующий канал</button>
+                  </div>
+                </div>
+
+                <!-- Player mode -->
+                <div class="mode-panel active" id="modePanel-player">
+                  <div class="panel-subhead">
+                    <p class="kicker">Плеер</p>
+                  </div>
+                  <form class="form" id="playerForm" autocomplete="off">
+                    <div class="field">
+                      <label class="label" for="streamUrl">URL потока</label>
+                      <input class="input mono" id="streamUrl" type="text" value="http://192.168.1.10:8080/stream.ts" placeholder="http://... / rtsp://... / udp://@...">
+                      <p class="field-hint">Поддерживаются HTTP/HTTPS, RTSP, UDP (multicast), HLS (.m3u8).</p>
+                    </div>
+                    <div class="form-actions">
+                      <button type="submit" class="button primary" id="playBtn">
+                        <svg class="btn-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 6.5v11l9-5.5z"/></svg>
+                        <span>Запустить</span>
+                      </button>
+                      <button type="button" class="button" id="stopBtn">
+                        <svg class="btn-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
+                        <span>Остановить</span>
+                      </button>
+                    </div>
+                    <p class="form-status" id="playerStatus" role="status" aria-live="polite"></p>
+                  </form>
+
+                  <div class="divider"></div>
+
+                  <div class="panel-subhead">
+                    <p class="kicker">Сохранённые потоки</p>
+                  </div>
+                  <ul class="playlist" id="playlist">
+                    <li class="playlist-item active" data-url="http://192.168.1.10:8080/stream.ts">
+                      <span class="playlist-icon" aria-hidden="true">▶</span>
+                      <div class="playlist-body">
+                        <div class="playlist-name">Локальный стрим</div>
+                        <div class="playlist-url">http://192.168.1.10:8080/stream.ts</div>
+                      </div>
+                      <span class="playlist-tag">HTTP</span>
+                    </li>
+                    <li class="playlist-item" data-url="rtsp://192.168.1.20:554/live/ch1">
+                      <span class="playlist-icon" aria-hidden="true">▶</span>
+                      <div class="playlist-body">
+                        <div class="playlist-name">IP-камера / RTSP</div>
+                        <div class="playlist-url">rtsp://192.168.1.20:554/live/ch1</div>
+                      </div>
+                      <span class="playlist-tag">RTSP</span>
+                    </li>
+                    <li class="playlist-item" data-url="udp://@239.255.0.1:1234">
+                      <span class="playlist-icon" aria-hidden="true">▶</span>
+                      <div class="playlist-body">
+                        <div class="playlist-name">Multicast UDP</div>
+                        <div class="playlist-url">udp://@239.255.0.1:1234</div>
+                      </div>
+                      <span class="playlist-tag">UDP</span>
+                    </li>
+                    <li class="playlist-item" data-url="http://example.com/live/playlist.m3u8">
+                      <span class="playlist-icon" aria-hidden="true">▶</span>
+                      <div class="playlist-body">
+                        <div class="playlist-name">HLS плейлист</div>
+                        <div class="playlist-url">http://example.com/live/playlist.m3u8</div>
+                      </div>
+                      <span class="playlist-tag">HLS</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <!-- Kiosk mode -->
+                <div class="mode-panel" id="modePanel-kiosk">
+                  <div class="panel-subhead">
+                    <p class="kicker">Киоск</p>
+                  </div>
+                  <form class="form" id="kioskForm" autocomplete="off">
+                    <div class="field">
+                      <label class="label" for="kioskType">Тип контента</label>
+                      <div class="select-wrap">
+                        <select id="kioskType" class="input">
+                          <option value="stream">Видео / поток</option>
+                          <option value="images">Папка с изображениями (URL)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label class="label" for="kioskUrl">URL контента</label>
+                      <input class="input mono" id="kioskUrl" type="text" placeholder="http://host/video.mp4 или http://host/images/">
+                      <p class="field-hint">Для изображений укажите URL папки/индекса. Для видео — ссылку на файл или поток.</p>
+                    </div>
+                    <div class="field-row">
+                      <div class="field">
+                        <label class="label" for="kioskInterval">Интервал слайдов (сек.)</label>
+                        <input class="input" id="kioskInterval" type="number" min="3" max="600" value="10">
+                      </div>
+                      <div class="field field-toggle">
+                        <label class="label" for="kioskWidgets">Виджеты на экране</label>
+                        <label class="switch">
+                          <input type="checkbox" id="kioskWidgets" checked>
+                          <span class="switch-ui" aria-hidden="true"></span>
+                          <span class="switch-label" id="kioskWidgetsLabel">Показаны</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="form-actions">
+                      <button type="submit" class="button primary">Сохранить и запустить</button>
+                      <button type="button" class="button" id="kioskStop">Остановить</button>
+                    </div>
+                    <p class="form-status" id="kioskStatus" role="status" aria-live="polite"></p>
+                  </form>
                 </div>
               </article>
 
