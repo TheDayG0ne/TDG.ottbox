@@ -26,7 +26,7 @@
   // ─── Helpers ───
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
-  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = () => false;
 
   function pad(n) { return String(n).padStart(2, '0'); }
 
