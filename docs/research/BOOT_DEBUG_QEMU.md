@@ -129,3 +129,21 @@ Local qemu-bench changes (`/home/thedayg0ne/vip1003g_work/qemu/qemu-bench/qemu-s
 Result:
 - Previous illegal instruction (`synco` in `pmb_init`) is gone.
 - New blocker: illegal instruction / bad jump during early `sh_cpu_init` (`pc` jumps to `0xbf896030`, traced to `sh_cpu_init+0x26` path), causing exception loop back to reset vector (`VBR=0`). Needs deeper ST40-300 CPU/MMU/cache/init emulation or kernel/QEMU compatibility fix.
+
+## Milestone: VIP19x3 2.6.32 kernel boots to start_kernel (QEMU)
+
+With local bring-up hacks (qemu-bench st40-300 CPU + CCN stub + synco/icbi allowed; kernel pmb_init skipped; clk BUG trapa patched in binary), the OSSK VIP19x3 kernel reaches Linux boot:
+
+- `Linux version 2.6.32.59_stm24_0211 ... #10 PREEMPT`
+- `Booting machvec: vip19x3`
+- `KreaTV VIP19x3 board initialisation`
+- `STx7105 version 1.x`
+- `PVR=00909000 CVR=00110000 PRR=00009e20`
+- Memory/init/IRQ setup starts (`NR_IRQS:600`)
+
+Current next blocker (after this point):
+- Clock tree failures from zeroed/stubbed clockgen (`Failed to enable clk CLKA_PLL0HS/CLKA_PLL0LS, ignoring`), then divide/exception in `clk_register` path (`__udivsi3_i4i`) leading to `Attempted to kill the idle task!`.
+
+Needed next:
+- Realistic ST40-300/STx7105 clockgen/CCN/PMB behavior in QEMU (or safe kernel-side bring-up bypasses).
+- Keep PMB/clock hacks local until replaced by proper emulation.
