@@ -76,3 +76,9 @@ Boot result in current `-M vip1003g`:
 
 Implication:
 - need either a VIP19x3/STi7105-matching kernel+board config, or adapt QEMU loader/memory map for 7105 reference kernels.
+
+## sysconf-tolerant VIP19x3 kernel experiment
+
+Patched `drivers/stm/sysconf.c` (local build tree) to return a dummy sysconf field instead of BUG when `sysconf_groups_num == 0`.
+- build: `src/kernel-out-sysconfhack/vmlinux` (based on `src/kernel-out/config`, MTD/SQUASHFS disabled for build)
+- boot result: still no console; trace shows `sh_cpu_init` detects CPU type 44 and takes a `tiny_panic` path in this build/config variant (needs config/source reconciliation). Not a usable boot image yet.
