@@ -1698,3 +1698,24 @@ img, svg { display: block; }
   }
   .log-time { opacity: 0.85; }
 }
+
+/* Boot / reboot overlays */
+.overlay-screen{position:fixed;inset:0;z-index:120;display:none;place-items:center;background:radial-gradient(ellipse at 50% 40%, #2a1244 0%, #050408 60%);color:#f7f4ff}
+.overlay-screen.show{display:grid}
+.overlay-inner{text-align:center;padding:32px;animation:pageIn .45s cubic-bezier(.22,1,.36,1) both}
+.overlay-logo{width:88px;height:88px;border-radius:22px;object-fit:cover;border:1px solid #d7a6ff66;margin:0 auto 24px;box-shadow:0 0 24px #ae4dff40,0 0 48px #a34bff1f;animation:avatarGlow 2.4s ease-in-out infinite}
+.overlay-spinner{width:64px;height:64px;border-radius:50%;border:3px solid #ffffff18;border-top-color:#d3afff;border-right-color:#a96ae8;margin:0 auto 24px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.overlay-title{margin:0;font-size:34px;font-weight:800;letter-spacing:-.04em}
+.overlay-text{margin:14px 0 0;color:#b6a9c3;font-size:15px;line-height:1.7}
+.overlay-progress{width:min(320px,70vw);height:8px;border-radius:999px;background:#251735;border:1px solid #ffffff12;overflow:hidden;margin:24px auto 0}
+.overlay-bar{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#8a5bd1,#d3afff);box-shadow:0 0 18px #b07cff88;transition:width .35s ease}
+
+/* Confirm modal */
+.confirm-modal{position:fixed;inset:0;z-index:130;display:none}
+.confirm-modal.show{display:block}
+.confirm-backdrop{position:absolute;inset:0;background:#05040899;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.confirm-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 40px));background:linear-gradient(180deg,#1a1124f5,#0c0912f5);border:1px solid #ffffff22;border-radius:16px;padding:28px;box-shadow:0 24px 80px #00000066;animation:pageIn .28s cubic-bezier(.22,1,.36,1) both}
+.confirm-title{margin:8px 0 10px;font-size:28px;line-height:1.1;letter-spacing:-.04em;font-weight:800}
+.confirm-text{margin:0;color:#b6a9c3;font-size:14px;line-height:1.75}
+.confirm-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}

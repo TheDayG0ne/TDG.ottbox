@@ -367,10 +367,112 @@
 
   updateLogCount();
 
-  // ─── Quick actions (dashboard) ───
+  // ─── Confirm modal / reboot / boot ───
+  const confirmModal = $('#confirmModal');
+  const confirmTitle = $('#confirmTitle');
+  const confirmText = $('#confirmText');
+  const confirmOk = $('#confirmOk');
+  const confirmCancel = $('#confirmCancel');
+  let confirmAction = null;
+
+  function openConfirm(opts) {
+    confirmTitle.textContent = opts.title || 'Подтвердите действие';
+    confirmText.textContent = opts.text || '';
+    confirmOk.textContent = opts.okText || 'Подтвердить';
+    confirmAction = opts.onOk || null;
+    confirmModal.classList.add('show');
+    confirmModal.setAttribute('aria-hidden', 'false');
+  }
+  function closeConfirm() {
+    confirmModal.classList.remove('show');
+    confirmModal.setAttribute('aria-hidden', 'true');
+    confirmAction = null;
+  }
+  confirmCancel.addEventListener('click', closeConfirm);
+  $('#confirmBackdrop').addEventListener('click', closeConfirm);
+  confirmOk.addEventListener('click', () => {
+    const fn = confirmAction;
+    closeConfirm();
+    if (fn) fn();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && confirmModal.classList.contains('show')) closeConfirm();
+  });
+
+  function showOverlayProgress(overlayId, barId, textId, steps, doneText) {
+    const overlay = document.getElementById(overlayId);
+    const bar = document.getElementById(barId);
+    const text = document.getElementById(textId);
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+    bar.style.width = '0%';
+    let i = 0;
+    const timer = setInterval(() => {
+      if (i >= steps.length) {
+        clearInterval(timer);
+        if (doneText) text.textContent = doneText;
+        return;
+      }
+      bar.style.width = steps[i][0] + '%';
+      text.textContent = steps[i][1];
+      i++;
+    }, 850);
+    return { overlay, timer };
+  }
+
+  function hideOverlay(overlayId) {
+    const overlay = document.getElementById(overlayId);
+    overlay.classList.remove('show');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  function runBootAnimation() {
+    // Show boot animation while services "start" (or if UI started before services)
+    showOverlayProgress('bootScreen', 'bootBar', 'bootText', [
+      [12, 'Запуск интерфейса...'],
+      [30, 'Проверка сети...'],
+      [52, 'Запуск сервисов плеера...'],
+      [76, 'Загрузка конфигурации...'],
+      [100, 'Готово']
+    ], 'Готово');
+    setTimeout(() => hideOverlay('bootScreen'), 4300);
+  }
+
   function doReboot() {
-    showToast('Перезагрузка запланирована (прототип).', 'warn');
-    appendLog('warn', 'system: перезагрузка по запросу пользователя (webui)');
+    openConfirm({
+      title: 'Перезагрузить приставку?',
+      text: 'Воспроизведение и сетевые соединения будут прерваны.',
+      okText: 'Перезагрузить',
+      onOk: () => {
+        appendLog('warn', 'system: перезагрузка по запросу пользователя (webui)');
+        showToast('Перезагрузка...', 'warn');
+        showOverlayProgress('rebootScreen', 'rebootBar', 'rebootText', [
+          [10, 'Остановка сервисов...'],
+          [32, 'Сохранение настроек...'],
+          [56, 'Перезапуск системы...'],
+          [80, 'Запуск сервисов...'],
+          [100, 'Почти готово...']
+        ], 'Система перезапускается.');
+      }
+    });
+  }
+
+  function doRebootBootloader() {
+    openConfirm({
+      title: 'Перезагрузить в загрузчик?',
+      text: 'Приставка перезагрузится в режим загрузчика. Воспроизведение будет остановлено.',
+      okText: 'Перезагрузить в загрузчик',
+      onOk: () => {
+        appendLog('warn', 'system: запрос перезагрузки в загрузчик (bootloader)');
+        showToast('Перезагрузка в загрузчик...', 'warn');
+        showOverlayProgress('rebootScreen', 'rebootBar', 'rebootText', [
+          [15, 'Остановка сервисов...'],
+          [40, 'Подготовка загрузчика...'],
+          [70, 'Перезапуск в bootloader...'],
+          [100, 'Ожидание загрузчика...']
+        ], 'Переход в режим загрузчика.');
+      }
+    });
   }
 
   $('#quickRebootBtn').addEventListener('click', doReboot);
@@ -871,12 +973,7 @@
   const btnReboot = $('#btnReboot');
   if (btnReboot) btnReboot.addEventListener('click', doReboot);
   const btnRebootBootloader = $('#btnRebootBootloader');
-  if (btnRebootBootloader) {
-    btnRebootBootloader.addEventListener('click', () => {
-      appendLog('warn', 'system: запрос перезагрузки в загрузчик (bootloader)');
-      showToast('Перезагрузка в загрузчик (прототип).', 'warn');
-    });
-  }
+  if (btnRebootBootloader) btnRebootBootloader.addEventListener('click', doRebootBootloader);
 
   // ─── System: logs filter/clear/refresh ───
   const logFilter = $('#logFilter');
@@ -920,6 +1017,9 @@
       showToast('Журнал обновлён.');
     });
   }
+
+  // ─── Boot animation ───
+  runBootAnimation();
 
   // ─── Collapsibles ───
   $$('.collapse-toggle').forEach(btn => {

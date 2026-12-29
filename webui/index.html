@@ -807,6 +807,39 @@
     </div>
   </div>
 
+  <div class="overlay-screen show" id="bootScreen" aria-hidden="false">
+    <div class="overlay-inner">
+      <img class="overlay-logo" src="assets/tdg-macbook.png" alt="TheDayG0ne" width="88" height="88">
+      <div class="overlay-spinner" aria-hidden="true"></div>
+      <h2 class="overlay-title">ViperCast</h2>
+      <p class="overlay-text" id="bootText">Запуск интерфейса...</p>
+      <div class="overlay-progress"><div class="overlay-bar" id="bootBar"></div></div>
+    </div>
+  </div>
+
+  <div class="overlay-screen" id="rebootScreen" aria-hidden="true">
+    <div class="overlay-inner">
+      <img class="overlay-logo" src="assets/tdg-macbook.png" alt="TheDayG0ne" width="88" height="88">
+      <div class="overlay-spinner" aria-hidden="true"></div>
+      <h2 class="overlay-title">Перезагрузка</h2>
+      <p class="overlay-text" id="rebootText">Приставка перезапускается...</p>
+      <div class="overlay-progress"><div class="overlay-bar" id="rebootBar"></div></div>
+    </div>
+  </div>
+
+  <div class="confirm-modal" id="confirmModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Подтверждение">
+    <div class="confirm-backdrop" id="confirmBackdrop"></div>
+    <div class="confirm-card">
+      <p class="kicker">Подтверждение</p>
+      <h3 class="confirm-title" id="confirmTitle">Перезагрузить приставку?</h3>
+      <p class="confirm-text" id="confirmText">Воспроизведение и сетевые соединения будут прерваны.</p>
+      <div class="confirm-actions">
+        <button class="button danger" id="confirmOk" type="button">Перезагрузить</button>
+        <button class="button ghost" id="confirmCancel" type="button">Отмена</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="app.js"></script>
