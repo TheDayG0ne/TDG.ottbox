@@ -426,10 +426,37 @@
         return key === 'ContextMenu' || key === 'Menu' || key === 'SoftLeft' || key === 'F1' || key === 'm' || key === 'M';
       }
 
+      function switchChannel(dir) {
+        const cfg = readConfig() || {};
+        if (cfg.mode !== 'tv') return;
+        const raw = localStorage.getItem('vip1003g.config');
+        if (!raw) return;
+        try {
+          const full = JSON.parse(raw);
+          const channels = Array.isArray(full.channels) ? full.channels : [];
+          if (!channels.length) return;
+          let idx = Number.isInteger(full.currentChannel) ? full.currentChannel : 0;
+          idx = (idx + dir + channels.length) % channels.length;
+          full.currentChannel = idx;
+          full.currentUrl = channels[idx].url;
+          full.playing = true;
+          localStorage.setItem('vip1003g.config', JSON.stringify(full));
+          localStorage.setItem('vip1003g.screen', JSON.stringify({
+            mode: full.mode, playing: true, url: full.currentUrl,
+            channel: channels[idx], channelsCount: channels.length, kiosk: full.kiosk || {}
+          }));
+          applyMode();
+        } catch (_) {}
+      }
+
       document.addEventListener('keydown', (e) => {
         const key = e.key;
         if (isMenuKey(key)) { e.preventDefault(); menuOpen ? closeMenu() : openMenu(); return; }
-        if (!menuOpen) return;
+        if (!menuOpen) {
+          if (key === 'ArrowRight' || key === 'ChannelUp' || key === 'PageUp') { e.preventDefault(); switchChannel(1); return; }
+          if (key === 'ArrowLeft' || key === 'ChannelDown' || key === 'PageDown') { e.preventDefault(); switchChannel(-1); return; }
+          return;
+        }
         if (key === 'ArrowDown') { e.preventDefault(); setMenuFocus(focusIndex + 1); return; }
         if (key === 'ArrowUp') { e.preventDefault(); setMenuFocus(focusIndex - 1); return; }
         if (key === 'Enter' || key === 'OK' || key === ' ') { e.preventDefault(); activateFocused(); return; }
