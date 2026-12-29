@@ -25,3 +25,13 @@
 
 - Монолитные `firmware.bin`: Motorola/VIP19x3 header + update script + embedded payloads (JFFS2 rootfs, CramFS branding).
 - Раздельный формат: `firmware.bin` (script) + `rootfs.bin` + `branding.bin` + `splashimage.bmp`.
+
+## Найденные внешние источники (важно)
+
+- SourceForge `vip19x0.arris` (официальный OSSK для VIP19X0/VIP19X3/VIP1003/VIP1853): https://sourceforge.net/projects/vip19x0.arris/files/ST40/
+  - `KreaTV 4.6 - 4.9/kreatv-kit-ossk_4.6_to_4.9_st40.tgz` (398.1 MB) — OSSK, README указывает `build_image_vip19x3.sh` и покрытие VIP19x3/VIP1003/VIP1853.
+  - `KreaTV 3.x Bootloader/kreatv-kit-bootloader-ossk_KREATV-FIRMWARE-3-X_st40.tar.bz2` (231.7 MB).
+- `antnks/motorola-vip1003` (bootlog/разбор VIP1003 Telia, machvec `vip19x3`, STx7105, ttyAS0 0xfd031000 irq 122, stmmac 0xfd110000 irq 134, NOR/NAND): https://github.com/antnks/motorola-vip1003
+- STLinux reference (7105/PDK7105, полезно для сравнения): https://github.com/suzuke/kernel-pdk7105 , NextVOD/STLinux notes.
+
+Локальная загрузка (в процессе): `/home/thedayg0ne/vip1003g_work/downloads/kreatv-kit-ossk_4.6_to_4.9_st40.tgz`.
