@@ -156,3 +156,15 @@ Needed next:
   1. Implement minimal STx7105 clockgen A/B register semantics used by `drivers/stm/clocks/clock-stx7105.c` (or a static clock table in QEMU).
   2. Or add a temporary kernel boot option/bypass for QEMU to skip broken clock registrations while preserving ASC timer/console clocks.
   3. After clock init passes, next expected blockers: ILC/TMU/ASC IRQ wiring and PMB/MMU assumptions.
+
+## Progress after clock-table skip hacks
+
+With local kernel hacks (skip `clk_register_table`, null/ERR-safe clk API, fixed `calibrate_delay`, pmb skip, trapa/pad binary patches) the OSSK VIP19x3 2.6.32 kernel reaches:
+- `Console: colour dummy device 80x25`
+- kernel init / `swapper` pid 1 (userspace init stage reached before crash)
+
+Current blockers are clock-subsystem side effects from skipped/broken STx7105 clocks:
+- `ilc_probe -> clk_enable` (ERR clock)  (fixed by null/ERR clk_enable/disable)
+- `clk_set_rate` / `stm_cpu_clk_update` crashes due to missing registered clocks
+
+Conclusion: boot path is viable in QEMU; next proper fix is a minimal STx7105 clockgen/clock registration model in QEMU (or a controlled QEMU-only clock bypass in kernel board code).
