@@ -97,13 +97,23 @@ img, svg { display: block; }
   top: 120px; right: 10%;
   background: radial-gradient(circle, #a34bff2e 0%, transparent 70%);
   animation: drift 14s ease-in-out infinite alternate;
+  transition: top 0.9s cubic-bezier(0.22, 1, 0.36, 1), right 0.9s cubic-bezier(0.22, 1, 0.36, 1), left 0.9s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
 }
 .glow-b {
   width: 300px; height: 300px;
   bottom: 10%; left: 240px;
   background: radial-gradient(circle, #7a3dbe22 0%, transparent 70%);
   animation: drift 18s ease-in-out infinite alternate-reverse;
+  transition: top 0.9s cubic-bezier(0.22, 1, 0.36, 1), right 0.9s cubic-bezier(0.22, 1, 0.36, 1), left 0.9s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease;
 }
+.universe[data-page="network"] .glow-a { top: 220px; right: 45%; }
+.universe[data-page="network"] .glow-b { left: 60%; bottom: 15%; }
+.universe[data-page="media"] .glow-a { top: 420px; right: 8%; }
+.universe[data-page="media"] .glow-b { left: 18%; bottom: 35%; }
+.universe[data-page="system"] .glow-a { top: 80px; right: 28%; }
+.universe[data-page="system"] .glow-b { left: 55%; bottom: 8%; }
+.universe[data-page="about"] .glow-a { top: 260px; right: 18%; }
+.universe[data-page="about"] .glow-b { left: 30%; bottom: 20%; }
 
 @keyframes drift {
   from { transform: translate3d(0, 0, 0) scale(1); }
@@ -417,38 +427,50 @@ img, svg { display: block; }
 }
 
 /* ─── Content / page switching ─── */
-.content { flex: 1; min-width: 0; }
+.content {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+}
 
 .page {
   display: none;
+  grid-area: 1 / 1;
+  will-change: opacity, transform;
 }
 .page.active {
   display: block;
-  animation: pageIn 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: pageIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .page.leaving {
   display: block;
-  animation: pageOut 0.22s ease-in both;
+  pointer-events: none;
+  animation: pageOut 0.42s cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 @keyframes pageIn {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 18px, 0) scale(0.995);
+    filter: blur(2px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
   }
 }
 @keyframes pageOut {
   from {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
   }
   to {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translate3d(0, -14px, 0) scale(0.995);
+    filter: blur(2px);
   }
 }
 

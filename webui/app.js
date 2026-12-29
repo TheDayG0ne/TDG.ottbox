@@ -180,6 +180,8 @@
     const meta = PAGE_META[name];
     $('#pageKicker').textContent = meta.kicker;
     $('#pageTitle').innerHTML = meta.title;
+    const uni = document.querySelector('.universe');
+    if (uni) uni.dataset.page = name;
 
     const finishSwitch = () => {
       pages.forEach(p => { p.classList.remove('active', 'leaving'); });
@@ -194,23 +196,30 @@
       finishSwitch();
     } else {
       state.switching = true;
-      current.classList.add('leaving');
+      // Crossfade: show next immediately while current leaves (stacked grid)
       current.classList.remove('active');
+      current.classList.add('leaving');
+      next.classList.add('active');
+      revealPage(next);
+      scrollToTop();
+      try { history.replaceState(null, '', '#' + name); } catch (_) { /* ignore */ }
+
+      const cleanup = () => {
+        current.classList.remove('leaving');
+        state.switching = false;
+      };
       const onDone = (e) => {
         if (e.target !== current || e.animationName !== 'pageOut') return;
         current.removeEventListener('animationend', onDone);
-        current.classList.remove('leaving');
-        finishSwitch();
+        cleanup();
       };
       current.addEventListener('animationend', onDone);
-      // Fallback in case animationend doesn't fire
       setTimeout(() => {
-        if (state.switching) {
+        if (current.classList.contains('leaving')) {
           current.removeEventListener('animationend', onDone);
-          current.classList.remove('leaving');
-          finishSwitch();
+          cleanup();
         }
-      }, 260);
+      }, 480);
     }
 
     closeNav();
@@ -242,6 +251,8 @@
   state.page = startPage;
   $('#pageKicker').textContent = PAGE_META[startPage].kicker;
   $('#pageTitle').innerHTML = PAGE_META[startPage].title;
+  const uniInit = document.querySelector('.universe');
+  if (uniInit) uniInit.dataset.page = startPage;
   positionNavIndicator(false);
   requestAnimationFrame(() => {
     revealPage($('#page-' + startPage));
