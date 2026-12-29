@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>VIP1003G · Панель управления</title>
+  <meta name="description" content="Веб-интерфейс кастомной прошивки для Motorola VIP1003G.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="universe">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="glow glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b" aria-hidden="true"></div>
+
+    <div class="app">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-symbol">✦</span>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">VIP1003G</div>
+            <div class="brand-sub">THE DAYG0NE / FW</div>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Разделы">
+          <button class="nav-item active" data-page="dashboard">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </span>
+            <span class="nav-label">Обзор</span>
+          </button>
+          <button class="nav-item" data-page="network">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20v-5"/><path d="M8 10a5.5 5.5 0 0 1 8 0"/><path d="M5 7a9.5 9.5 0 0 1 14 0"/><circle cx="12" cy="18.5" r="1" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <span class="nav-label">Сеть</span>
+          </button>
+          <button class="nav-item" data-page="media">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="19" height="12" rx="2"/><path d="M10 9l4 2.5-4 2.5z" fill="currentColor" stroke="none"/><path d="M8 20h8"/></svg>
+            </span>
+            <span class="nav-label">Плеер</span>
+          </button>
+          <button class="nav-item" data-page="system">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v3M12 18v3M4.2 7.2l2.1 1.2M17.7 15.6l2.1 1.2M3 12h3M18 12h3M4.2 16.8l2.1-1.2M17.7 8.4l2.1-1.2"/><circle cx="12" cy="12" r="3.5"/></svg>
+            </span>
+            <span class="nav-label">Система</span>
+          </button>
+          <button class="nav-item" data-page="about">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7h.01M10.5 11h1.5v5h1.5"/></svg>
+            </span>
+            <span class="nav-label">Об устройстве</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="device-pill">
+            <span class="dot dot-ok"></span>
+            <span class="device-pill-text">онлайн</span>
+          </div>
+          <div class="sidebar-version">FW <span id="fwVersion">0.1.0-dev</span></div>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <div class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Открыть меню" aria-expanded="false">
+              <span></span><span></span>
+            </button>
+            <div>
+              <p class="kicker" id="pageKicker">ПАНЕЛЬ УПРАВЛЕНИЯ</p>
+              <h1 class="page-title" id="pageTitle">Обзор <span class="accent">устройства</span><span class="period">.</span></h1>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <div class="topbar-meta">
+              <span class="meta-label">IP</span>
+              <span class="meta-value" id="topIp">192.168.1.50</span>
+            </div>
+            <div class="topbar-meta hide-mobile">
+              <span class="meta-label">UPTIME</span>
+              <span class="meta-value" id="topUptime">00:00:00</span>
+            </div>
+            <button class="button primary small" id="quickRebootBtn" title="Перезагрузить">
+              <span class="btn-icon" aria-hidden="true">↻</span> Перезагрузка
+            </button>
+          </div>
+        </header>
+        <main class="content">
+
+          <!-- DASHBOARD -->
+          <section class="page active" id="page-dashboard">
+            <div class="stats-grid">
+              <article class="stat-card">
+                <div class="stat-head">
+                  <span class="stat-label">МОДЕЛЬ</span>
+                  <span class="stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
+                  </span>
+                </div>
+                <div class="stat-value">Motorola <span class="accent">VIP1003G</span></div>
+                <div class="stat-note">IPTV Set-Top Box · KreaTV</div>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-head">
+                  <span class="stat-label">АПТАЙМ</span>
+                  <span class="stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>
+                  </span>
+                </div>
+                <div class="stat-value" id="statUptime">02:14:36</div>
+                <div class="stat-note">с последней загрузки</div>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-head">
+                  <span class="stat-label">СЕТЬ</span>
+                  <span class="stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10h16M4 14h16M7 10V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3M7 14v3a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-3"/></svg>
+                  </span>
+                </div>
+                <div class="stat-value" id="statIp">192.168.1.50</div>
+                <div class="stat-note"><span class="dot dot-ok inline"></span>Ethernet · DHCP</div>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-head">
+                  <span class="stat-label">ПАМЯТЬ</span>
+                  <span class="stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16v10H4z"/><path d="M7 10h2v4H7zM11 10h2v4h-2zM15 10h2v4h-2z"/></svg>
+                  </span>
+                </div>
+                <div class="stat-value"><span id="statMem">64</span> / 256 <span class="unit">МБ</span></div>
+                <div class="meter"><div class="meter-bar" id="memBar" style="width:25%"></div></div>
+                <div class="stat-note">свободно 192 МБ</div>
+              </article>
+            </div>
+
+            <div class="grid-2">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="kicker">БЫСТРЫЕ ДЕЙСТВИЯ</p>
+                    <h2 class="panel-title">Управление <span class="accent">на лету</span></h2>
+                  </div>
+                </div>
+                <div class="actions-grid">
+                  <button class="action-tile" data-action="reboot">
+                    <span class="action-icon">↻</span>
+                    <span class="action-name">Перезагрузить</span>
+                    <span class="action-desc">мягкий рестарт</span>
+                  </button>
+                  <button class="action-tile" data-action="stop-stream">
+                    <span class="action-icon">■</span>
+                    <span class="action-name">Стоп поток</span>
+                    <span class="action-desc">остановить плеер</span>
+                  </button>
+                  <button class="action-tile" data-action="clear-cache">
+                    <span class="action-icon">⌁</span>
+                    <span class="action-name">Очистить кэш</span>
+                    <span class="action-desc">буферы и временные файлы</span>
+                  </button>
+                  <button class="action-tile" data-action="identify">
+                    <span class="action-icon">✦</span>
+                    <span class="action-name">Идентификация</span>
+                    <span class="action-desc">мигнуть LED на корпусе</span>
+                  </button>
+                </div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="kicker">СОСТОЯНИЕ ПЛЕЕРА</p>
+                    <h2 class="panel-title">Сейчас <span class="accent">в эфире</span></h2>
+                  </div>
+                  <span class="badge badge-live" id="playerBadge"><span class="dot dot-ok inline"></span>PLAYING</span>
+                </div>
+                <div class="now-playing">
+                  <div class="now-playing-art" aria-hidden="true">
+                    <div class="np-orbit"></div>
+                    <div class="np-orbit np-orbit-2"></div>
+                    <div class="np-core">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 7l8 5-8 5z" fill="currentColor" stroke="none"/></svg>
+                    </div>
+                  </div>
+                  <div class="now-playing-info">
+                    <div class="np-label">ИСТОЧНИК</div>
+                    <div class="np-url" id="npUrl">http://192.168.1.10:8080/stream.ts</div>
+                    <div class="np-meta">
+                      <span><span class="meta-label">ПРОТОКОЛ</span> <span class="meta-value">HTTP/TS</span></span>
+                      <span><span class="meta-label">КОДЕК</span> <span class="meta-value">H.264</span></span>
+                      <span><span class="meta-label">БИТРЕЙТ</span> <span class="meta-value" id="npBitrate">4.2 Мбит/с</span></span>
+                    </div>
+                    <div class="np-actions">
+                      <button class="button small" id="dashTogglePlay">Пауза</button>
+                      <button class="button small ghost" data-goto="media">Открыть плеер →</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="kicker">СИСТЕМНЫЙ ЖУРНАЛ</p>
+                  <h2 class="panel-title">Последние <span class="accent">события</span></h2>
+                </div>
+                <button class="button small ghost" data-goto="system">Все логи →</button>
+              </div>
+              <div class="log-box" id="dashLog">
+                <div class="log-line"><span class="log-time">12:41:03</span><span class="log-level info">INFO</span><span class="log-msg">Сеть: получен адрес 192.168.1.50 по DHCP (eth0)</span></div>
+                <div class="log-line"><span class="log-time">12:41:05</span><span class="log-level info">INFO</span><span class="log-msg">NTP: синхронизация времени выполнена</span></div>
+                <div class="log-line"><span class="log-time">12:41:08</span><span class="log-level ok">OK</span><span class="log-msg">Плеер: запуск потока http://192.168.1.10:8080/stream.ts</span></div>
+                <div class="log-line"><span class="log-time">12:41:09</span><span class="log-level ok">OK</span><span class="log-msg">Видео: декодер H.264 инициализирован (720p)</span></div>
+                <div class="log-line"><span class="log-time">12:44:22</span><span class="log-level warn">WARN</span><span class="log-msg">Буфер: кратковременная задержка сети, буферизация 120 мс</span></div>
+              </div>
+            </article>
+          </section>
+          <!-- NETWORK -->
+          <section class="page" id="page-network">
+            <div class="grid-2">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="kicker">ИНТЕРФЕЙС</p>
+                    <h2 class="panel-title">Настройки <span class="accent">сети</span></h2>
+                  </div>
+                  <span class="badge"><span class="dot dot-ok inline"></span>eth0 · LINK UP</span>
+                </div>
+
+                <form class="form" id="networkForm" autocomplete="off">
+                  <div class="field">
+                    <label class="label" for="netMode">Режим адреса</label>
+                    <div class="select-wrap">
+                      <select id="netMode" class="input">
+                        <option value="dhcp" selected>DHCP (автоматически)</option>
+                        <option value="static">Статический IP</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="field-row" id="staticFields">
+                    <div class="field">
+                      <label class="label" for="netIp">IP-адрес</label>
+                      <input class="input" id="netIp" type="text" value="192.168.1.50" placeholder="192.168.1.50">
+                    </div>
+                    <div class="field">
+                      <label class="label" for="netMask">Маска подсети</label>
+                      <input class="input" id="netMask" type="text" value="255.255.255.0" placeholder="255.255.255.0">
+                    </div>
+                  </div>
+
+                  <div class="field-row" id="staticFields2">
+                    <div class="field">
+                      <label class="label" for="netGw">Шлюз</label>
+                      <input class="input" id="netGw" type="text" value="192.168.1.1" placeholder="192.168.1.1">
+                    </div>
+                    <div class="field">
+                      <label class="label" for="netDns">DNS-сервер</label>
+                      <input class="input" id="netDns" type="text" value="8.8.8.8" placeholder="8.8.8.8">
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label class="label" for="netHost">Имя хоста</label>
+                    <input class="input" id="netHost" type="text" value="vip1003g" placeholder="vip1003g">
+                    <p class="field-hint">Имя устройства в локальной сети.</p>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="submit" class="button primary">Сохранить и применить</button>
+                    <button type="button" class="button ghost" id="netReset">Сбросить</button>
+                  </div>
+                  <p class="form-status" id="netStatus" role="status" aria-live="polite"></p>
+                </form>
+              </article>
+
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="kicker">ТЕКУЩЕЕ СОСТОЯНИЕ</p>
+                    <h2 class="panel-title">Интерфейс <span class="accent">eth0</span></h2>
+                  </div>
+                </div>
+                <div class="kv-list">
+                  <div class="kv"><span class="kv-key">Состояние</span><span class="kv-val"><span class="dot dot-ok inline"></span>Подключено</span></div>
+                  <div class="kv"><span class="kv-key">MAC-адрес</span><span class="kv-val mono">00:1A:2B:3C:4D:5E</span></div>
+                  <div class="kv"><span class="kv-key">IP-адрес</span><span class="kv-val mono" id="kvIp">192.168.1.50</span></div>
+                  <div class="kv"><span class="kv-key">Маска</span><span class="kv-val mono">255.255.255.0</span></div>
+                  <div class="kv"><span class="kv-key">Шлюз</span><span class="kv-val mono">192.168.1.1</span></div>
+                  <div class="kv"><span class="kv-key">DNS</span><span class="kv-val mono">8.8.8.8</span></div>
+                  <div class="kv"><span class="kv-key">Режим</span><span class="kv-val">DHCP</span></div>
+                  <div class="kv"><span class="kv-key">Скорость</span><span class="kv-val">100 Mbps / Full Duplex</span></div>
+                </div>
+                <div class="panel-note">
+                  <span class="note-icon" aria-hidden="true">✦</span>
+                  <p>Смена сетевых параметров может прервать текущий поток. После применения интерфейс будет перезапущен.</p>
+                </div>
+              </article>
+            </div>
+          </section>
+          <!-- MEDIA / PLAYER -->
+          <section class="page" id="page-media">
+            <div class="grid-2">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="kicker">ИСТОЧНИК ПОТОКА</p>
+                    <h2 class="panel-title">Воспроизведение <span class="accent">потока</span></h2>
+                  </div>
+                  <span class="badge badge-live" id="mediaBadge"><span class="dot dot-ok inline"></span>PLAYING</span>
+                </div>
+
+                <form class="form" id="playerForm" autocomplete="off">
+                  <div class="field">
+                    <label class="label" for="streamUrl">URL потока</label>
+                    <input class="input mono" id="streamUrl" type="text" value="http://192.168.1.10:8080/stream.ts" placeholder="http://... / rtsp://... / udp://@...">
+                    <p class="field-hint">Поддерживаются HTTP/HTTPS, RTSP, UDP (multicast), HLS (.m3u8).</p>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" class="button primary" id="playBtn">
+                      <span aria-hidden="true">▶</span> Запустить
+                    </button>
+                    <button type="button" class="button" id="stopBtn">
+                      <span aria-hidden="true">■</span> Остановить
+                    </button>
+                  </div>
+                  <p class="form-status" id="playerStatus" role="status" aria-live="polite"></p>
+                </form>
+
+                <div class="divider"></div>
+
+                <div class="panel-subhead">
+                  <p class="kicker">СОХРАНЁННЫЕ ПОТОКИ</p>
+                </div>
+                <ul class="playlist" id="playlist">
+                  <li class="playlist-item active" data-url="http://192.168.1.10:8080/stream.ts">
+                    <span class="playlist-icon" aria-hidden="true">▶</span>
+                    <div class="playlist-body">
+                      <div class="playlist-name">Локальный стрим</div>
+                      <div class="playlist-url">http://192.168.1.10:8080/stream.ts</div>
+                    </div>
+                    <span class="playlist-tag">HTTP</span>
+                  </li>
+                  <li class="playlist-item" data-url="rtsp://192.168.1.20:554/live/ch1">
+                    <span class="playlist-icon" aria-hidden="true">▶</span>
+                    <div class="playlist-body">
+                      <div class="playlist-name">IP-камера / RTSP</div>
+                      <div class="playlist-url">rtsp://192.168.1.20:554/live/ch1</div>
+                    </div>
+                    <span class="playlist-tag">RTSP</span>
+                  </li>
+                  <li class="playlist-item" data-url="udp://@239.255.0.1:1234">
+                    <span class="playlist-icon" aria-hidden="true">▶</span>
+                    <div class="playlist-body">
+                      <div class="playlist-name">Multicast UDP</div>
+                      <div class="playlist-url">udp://@239.255.0.1:1234</div>
+                    </div>
+                    <span class="playlist-tag">UDP</span>
+                  </li>
+                  <li class="playlist-item" data-url="http://example.com/live/playlist.m3u8">
+                    <span class="playlist-icon" aria-hidden="true">▶</span>
+                    <div class="playlist-body">
+                      <div class="playlist-name">HLS плейлист</div>
+                      <div class="playlist-url">http://example.com/live/playlist.m3u8</div>
+                    </div>
+                    <span class="playlist-tag">HLS</span>
+                  </li>
+                </ul>
+              </article>
+
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="kicker">СТАТУС ВОСПРОИЗВЕДЕНИЯ</p>
+                    <h2 class="panel-title">Состояние <span class="accent">декодера</span></h2>
+                  </div>
+                </div>
+
+                <div class="player-visual">
+                  <div class="player-visual-bg" aria-hidden="true">
+                    <div class="pv-grid"></div>
+                  </div>
+                  <div class="player-visual-center">
+                    <div class="pv-icon" id="pvIcon">
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 6.5v11l9-5.5z"/></svg>
+                    </div>
+                    <div class="pv-state" id="pvState">ВОСПРОИЗВЕДЕНИЕ</div>
+                    <div class="pv-url" id="pvUrl">http://192.168.1.10:8080/stream.ts</div>
+                  </div>
+                </div>
+
+                <div class="kv-list compact">
+                  <div class="kv"><span class="kv-key">Состояние</span><span class="kv-val" id="pState">Playing</span></div>
+                  <div class="kv"><span class="kv-key">Контейнер</span><span class="kv-val" id="pContainer">MPEG-TS</span></div>
+                  <div class="kv"><span class="kv-key">Видео</span><span class="kv-val" id="pVideo">H.264 · 1280×720</span></div>
+                  <div class="kv"><span class="kv-key">Аудио</span><span class="kv-val" id="pAudio">AAC · 48 kHz · stereo</span></div>
+                  <div class="kv"><span class="kv-key">Битрейт</span><span class="kv-val" id="pBitrate">4.2 Мбит/с</span></div>
+                  <div class="kv"><span class="kv-key">Буфер</span>
+                    <span class="kv-val kv-val-bar">
+                      <span class="meter meter-inline"><span class="meter-bar" id="bufBar" style="width:72%"></span></span>
+                      <span id="pBuffer">72%</span>
+                    </span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+          <!-- SYSTEM -->
+          <section class="page" id="page-system">
+            <div class="grid-2">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="kicker">ОБНОВЛЕНИЕ ПРОШИВКИ</p>
+                    <h2 class="panel-title">Версия <span class="accent">системы</span></h2>
+                  </div>
+                </div>
+                <div class="kv-list">
+                  <div class="kv"><span class="kv-key">Текущая версия</span><span class="kv-val mono">0.1.0-dev</span></div>
+                  <div class="kv"><span class="kv-key">Сборка</span><span class="kv-val mono">2026-04-10 · main</span></div>
+                  <div class="kv"><span class="kv-key">Ядро</span><span class="kv-val mono">Linux 2.6.x (MIPS)</span></div>
+                  <div class="kv"><span class="kv-key">Загрузчик</span><span class="kv-val mono">CFE / KreaTV</span></div>
+                </div>
+                <div class="divider"></div>
+                <form class="form" id="updateForm">
+                  <div class="field">
+                    <label class="label" for="fwFile">Файл прошивки (.bin / .img)</label>
+                    <input class="input input-file" id="fwFile" type="file" accept=".bin,.img,.tar,.gz">
+                    <p class="field-hint">Загрузите образ прошивки. Устройство перезагрузится после установки.</p>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" class="button primary">Установить обновление</button>
+                  </div>
+                  <p class="form-status" id="updateStatus" role="status" aria-live="polite"></p>
+                </form>
+              </article>
+
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="kicker">ДОСТУП И СЕРВИСЫ</p>
+                    <h2 class="panel-title">Службы <span class="accent">устройства</span></h2>
+                  </div>
+                </div>
+
+                <div class="toggle-list">
+                  <label class="toggle-row">
+                    <div class="toggle-info">
+                      <div class="toggle-name">SSH-доступ</div>
+                      <div class="toggle-desc">Удалённый вход по SSH (порт 22). Для отладки и обслуживания.</div>
+                    </div>
+                    <span class="switch">
+                      <input type="checkbox" id="toggleSsh" checked>
+                      <span class="switch-ui" aria-hidden="true"></span>
+                    </span>
+                  </label>
+
+                  <label class="toggle-row">
+                    <div class="toggle-info">
+                      <div class="toggle-name">UART-консоль</div>
+                      <div class="toggle-desc">Последовательная консоль на разъёме UART (115200 8N1).</div>
+                    </div>
+                    <span class="switch">
+                      <input type="checkbox" id="toggleUart" checked>
+                      <span class="switch-ui" aria-hidden="true"></span>
+                    </span>
+                  </label>
+
+                  <label class="toggle-row">
+                    <div class="toggle-info">
+                      <div class="toggle-name">Telnet</div>
+                      <div class="toggle-desc">Устаревший доступ по Telnet. Отключено по умолчанию.</div>
+                    </div>
+                    <span class="switch">
+                      <input type="checkbox" id="toggleTelnet">
+                      <span class="switch-ui" aria-hidden="true"></span>
+                    </span>
+                  </label>
+
+                  <label class="toggle-row">
+                    <div class="toggle-info">
+                      <div class="toggle-name">Автозапуск плеера</div>
+                      <div class="toggle-desc">Запускать последний поток автоматически после загрузки.</div>
+                    </div>
+                    <span class="switch">
+                      <input type="checkbox" id="toggleAutoplay" checked>
+                      <span class="switch-ui" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="panel-subhead">
+                  <p class="kicker">ПИТАНИЕ</p>
+                </div>
+                <div class="danger-actions">
+                  <button class="button" id="btnReboot">↻ Перезагрузить</button>
+                  <button class="button danger" id="btnRebootBootloader">⏻ Перезагрузка в загрузчик</button>
+                </div>
+                <p class="field-hint">Перезагрузка в загрузчик прервёт воспроизведение и откроет режим восстановления.</p>
+              </article>
+            </div>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <p class="kicker">ЖУРНАЛ</p>
+                  <h2 class="panel-title">Логи <span class="accent">системы</span></h2>
+                </div>
+                <div class="panel-head-actions">
+                  <button class="button small ghost" id="btnRefreshLog">Обновить</button>
+                  <button class="button small ghost" id="btnClearLog">Очистить</button>
+                </div>
+              </div>
+              <div class="log-toolbar">
+                <span class="meta-label">ИСТОЧНИК:</span>
+                <div class="chip-group" id="logFilter">
+                  <button class="chip active" data-filter="all">все</button>
+                  <button class="chip" data-filter="info">info</button>
+                  <button class="chip" data-filter="warn">warn</button>
+                  <button class="chip" data-filter="ok">ok</button>
+                </div>
+              </div>
+              <div class="log-box log-box-tall" id="sysLog">
+                <div class="log-line" data-level="info"><span class="log-time">12:40:58</span><span class="log-level info">INFO</span><span class="log-msg">kernel: booting Linux on MIPS (VIP1003G)</span></div>
+                <div class="log-line" data-level="info"><span class="log-time">12:40:59</span><span class="log-level info">INFO</span><span class="log-msg">flash: NAND detected, 128 MiB</span></div>
+                <div class="log-line" data-level="info"><span class="log-time">12:41:01</span><span class="log-level info">INFO</span><span class="log-msg">eth0: link up 100Mbps full-duplex</span></div>
+                <div class="log-line" data-level="info"><span class="log-time">12:41:03</span><span class="log-level info">INFO</span><span class="log-msg">dhcp: lease acquired 192.168.1.50 / 255.255.255.0 gw 192.168.1.1</span></div>
+                <div class="log-line" data-level="info"><span class="log-time">12:41:05</span><span class="log-level info">INFO</span><span class="log-msg">ntp: time synchronized to pool.ntp.org</span></div>
+                <div class="log-line" data-level="ok"><span class="log-time">12:41:06</span><span class="log-level ok">OK</span><span class="log-msg">ssh: server started on port 22</span></div>
+                <div class="log-line" data-level="ok"><span class="log-time">12:41:06</span><span class="log-level ok">OK</span><span class="log-msg">uart: console enabled on ttyS0 (115200 8N1)</span></div>
+                <div class="log-line" data-level="info"><span class="log-time">12:41:07</span><span class="log-level info">INFO</span><span class="log-msg">webui: http server listening on 0.0.0.0:80</span></div>
+                <div class="log-line" data-level="ok"><span class="log-time">12:41:08</span><span class="log-level ok">OK</span><span class="log-msg">player: starting stream http://192.168.1.10:8080/stream.ts</span></div>
+                <div class="log-line" data-level="ok"><span class="log-time">12:41:09</span><span class="log-level ok">OK</span><span class="log-msg">video: decoder H.264 initialized (1280x720 @ 25fps)</span></div>
+                <div class="log-line" data-level="info"><span class="log-time">12:41:09</span><span class="log-level info">INFO</span><span class="log-msg">audio: AAC 48kHz stereo, output HDMI</span></div>
+                <div class="log-line" data-level="warn"><span class="log-time">12:44:22</span><span class="log-level warn">WARN</span><span class="log-msg">buffer: network jitter detected, buffering 120ms</span></div>
+                <div class="log-line" data-level="info"><span class="log-time">12:44:23</span><span class="log-level info">INFO</span><span class="log-msg">buffer: recovered, playback stable</span></div>
+              </div>
+            </article>
+          </section>
+          <!-- ABOUT -->
+          <section class="page" id="page-about">
+            <div class="grid-2">
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="kicker">ОБ УСТРОЙСТВЕ</p>
+                    <h2 class="panel-title">Motorola <span class="accent">VIP1003G</span></h2>
+                  </div>
+                </div>
+                <p class="about-lead">
+                  Кастомная прошивка для IPTV-приставки Motorola VIP1003G. Цель проекта — дать старому железу
+                  вторую жизнь: простой веб-интерфейс, управление потоком и прозрачный контроль системы.
+                </p>
+                <div class="kv-list">
+                  <div class="kv"><span class="kv-key">Устройство</span><span class="kv-val">Motorola VIP1003G</span></div>
+                  <div class="kv"><span class="kv-key">Платформа</span><span class="kv-val">KreaTV / MIPS</span></div>
+                  <div class="kv"><span class="kv-key">Назначение</span><span class="kv-val">IPTV Set-Top Box</span></div>
+                  <div class="kv"><span class="kv-key">Интерфейс</span><span class="kv-val">Web UI (встроенный HTTP)</span></div>
+                  <div class="kv"><span class="kv-key">Версия FW</span><span class="kv-val mono">0.1.0-dev</span></div>
+                </div>
+              </article>
+
+              <article class="panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="kicker">КРЕДИТЫ</p>
+                    <h2 class="panel-title">Кто за <span class="accent">этим стоит</span></h2>
+                  </div>
+                </div>
+                <div class="credits">
+                  <div class="credit-item">
+                    <div class="credit-mark" aria-hidden="true">✦</div>
+                    <div>
+                      <div class="credit-name">thedayg0ne</div>
+                      <div class="credit-desc">Дизайн, разработка прошивки и интерфейса.</div>
+                      <a class="credit-link" href="https://testsite.tdgx.ru" target="_blank" rel="noopener noreferrer">testsite.tdgx.ru ↗</a>
+                    </div>
+                  </div>
+                </div>
+                <div class="divider"></div>
+                <div class="panel-subhead">
+                  <p class="kicker">СТЕК / ПРИНЦИПЫ</p>
+                </div>
+                <ul class="about-list">
+                  <li><span class="about-bullet" aria-hidden="true">◈</span><span>Статический фронтенд: vanilla HTML/CSS/JS, без сборки.</span></li>
+                  <li><span class="about-bullet" aria-hidden="true">◈</span><span>Лёгкий вес — подходит для встроенного HTTP-сервера на приставке.</span></li>
+                  <li><span class="about-bullet" aria-hidden="true">◈</span><span>Тёмная космическая эстетика в духе бренда thedayg0ne.</span></li>
+                  <li><span class="about-bullet" aria-hidden="true">◈</span><span>Интерфейс на русском, код и структура — на английском.</span></li>
+                </ul>
+                <div class="about-note">
+                  <p class="mono-label">СДЕЛАНО С ЛЮБОВЬЮ К СТАРОМУ ЖЕЛЕЗУ</p>
+                  <p class="about-note-text">Этот интерфейс — прототип. Действия имитируются на стороне клиента; для работы на устройстве подключите обработчики к API прошивки.</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+        </main>
+
+        <footer class="footer">
+          <span>© 2026 THEDAYG0NE · VIP1003G CUSTOM FW</span>
+          <span class="footer-right">WEB UI <span class="accent">v0.1</span> · СТАТИЧЕСКИЙ ПРОТОТИП</span>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
