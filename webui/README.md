@@ -1,54 +1,50 @@
-# VIP1003G Web UI (Prototype)
+# VIP1003G Web UI
 
-Static web interface prototype for a custom firmware for the **Motorola VIP1003G** IPTV set-top box.
+Статический веб-интерфейс для кастомной прошивки IPTV-приставки **Motorola VIP1003G**.
 
-The visual style matches the thedayg0ne brand / site aesthetic (dark cosmic palette, purple glow, Manrope + Space Mono, card-based layout): https://testsite.tdgx.ru
+Визуальный стиль ориентирован на сайт TheDayG0ne (https://testsite.tdgx.ru): тёмная палитра, фиолетовые акценты, Manrope + Space Mono.
 
-## Structure
+## Структура
 
 ```text
 src/webui/
-├── index.html   # Single-page UI (all sections in one file)
-├── style.css    # Brand-matched styles (responsive, no build step)
-├── app.js       # Lightweight vanilla JS (navigation + mock interactions)
-└── README.md    # This file
+├── index.html   # Разметка интерфейса (одностраничная панель)
+├── style.css    # Стили и анимации (без сборки)
+├── app.js       # Логика UI (навигация, мок-действия)
+├── assets/      # Логотип и favicon
+└── README.md
 ```
 
-## Sections
+## Разделы
 
-- **Обзор (Dashboard)** — device status (model, uptime, network, RAM), quick actions, current player state, recent log.
-- **Сеть (Network)** — IP configuration (DHCP/static), DNS, hostname, current interface info.
-- **Плеер (Media/Player)** — stream URL input (HTTP/RTSP/UDP/HLS), saved playlist, playback status/decoder info.
-- **Система (System)** — firmware version/update (mock), service toggles (SSH, UART console, Telnet, autoplay), reboot actions, system log with filter.
-- **Об устройстве (About)** — device info and credits.
+- **Обзор** — статус устройства, быстрые действия, текущее состояние плеера, последние события.
+- **Сеть** — настройки IP (DHCP/статика), DNS, имя хоста, состояние интерфейса.
+- **Плеер** — запуск потока (HTTP/RTSP/UDP/HLS), сохранённые источники, состояние декодера.
+- **Система** — версия/обновление, сервисы (SSH, UART, Telnet, автозапуск), журнал с фильтром.
+- **Об устройстве** — информация об устройстве и проекте.
 
-## Design notes
+## Особенности
 
-- **No build step / no dependencies.** Plain HTML/CSS/JS, suitable for serving from an embedded HTTP server on the box.
-- **Fonts** are loaded from Google Fonts (`Manrope`, `Space Mono`), same as the site. The UI remains usable with system fonts if offline.
-- **Russian UI copy**, English code/comments.
-- **Mock interactions:** form submits, toggles, reboot, logs, and player state are simulated on the client side. To integrate with real firmware, replace the handlers in `app.js` with API calls (e.g. `fetch('/api/...')`).
-- **Responsive:** desktop sidebar layout collapses to an off-canvas menu on small screens.
+- Без зависимостей и сборки: обычные HTML/CSS/JS.
+- Анимации: переходы разделов, hover/press, раскрывающиеся блоки, переключатели, индикаторы, появление карточек.
+- Учитывается `prefers-reduced-motion`.
+- Шрифты подключаются с Google Fonts (`Manrope`, `Space Mono`); при отсутствии сети интерфейс остаётся рабочим с системными шрифтами.
+- Мок-взаимодействия: формы, переключатели, логи и статус плеера имитируются на клиенте. Для интеграции с прошивкой замените обработчики в `app.js` на вызовы API.
 
-## Local preview
-
-Open `index.html` in a browser, or serve the folder with any static server:
+## Локальный просмотр
 
 ```sh
-# from this directory
 python3 -m http.server 8080
-# then open http://localhost:8080/
+# открыть http://localhost:8080/
 ```
 
-## Integration points (for firmware)
+## Точки интеграции (для прошивки)
 
-Suggested backend endpoints to wire up in `app.js`:
-
-- `GET /api/status` — device status (uptime, IP, memory, player state)
-- `POST /api/network` — apply network config
-- `POST /api/player/play` — start stream (`{ url }`)
-- `POST /api/player/stop` — stop playback
-- `POST /api/system/reboot` — reboot device
-- `POST /api/system/update` — upload firmware image
-- `GET /api/logs` — fetch system log
-- `POST /api/services` — toggle SSH/UART/Telnet/autoplay
+- `GET /api/status` — статус устройства (uptime, IP, память, плеер)
+- `POST /api/network` — применить настройки сети
+- `POST /api/player/play` — запустить поток (`{ url }`)
+- `POST /api/player/stop` — остановить воспроизведение
+- `POST /api/system/reboot` — перезагрузка
+- `POST /api/system/update` — загрузка образа прошивки
+- `GET /api/logs` — системный журнал
+- `POST /api/services` — управление сервисами

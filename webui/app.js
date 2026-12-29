@@ -1,18 +1,17 @@
 /**
- * VIP1003G Custom Firmware Web UI
- * Lightweight vanilla JS for navigation and mock interactions.
- * No build step, no dependencies.
+ * VIP1003G firmware web UI
+ * Vanilla JS: navigation, animated section switching, mock interactions.
  */
 (() => {
   'use strict';
 
   // ─── Page meta ───
   const PAGE_META = {
-    dashboard: { kicker: 'ПАНЕЛЬ УПРАВЛЕНИЯ', title: 'Обзор <span class="accent">устройства</span><span class="period">.</span>' },
-    network:   { kicker: 'СЕТЕВЫЕ НАСТРОЙКИ', title: 'Настройки <span class="accent">сети</span><span class="period">.</span>' },
-    media:     { kicker: 'IPTV / МЕДИА',       title: 'Медиа <span class="accent">плеер</span><span class="period">.</span>' },
-    system:    { kicker: 'СИСТЕМА',            title: 'Системные <span class="accent">настройки</span><span class="period">.</span>' },
-    about:     { kicker: 'ИНФОРМАЦИЯ',         title: 'Об <span class="accent">устройстве</span><span class="period">.</span>' }
+    dashboard: { kicker: 'Панель управления',  title: 'Обзор <span class="accent">устройства</span><span class="period">.</span>' },
+    network:   { kicker: 'Сетевые настройки',   title: 'Настройки <span class="accent">сети</span><span class="period">.</span>' },
+    media:     { kicker: 'IPTV / медиа',         title: 'Медиа <span class="accent">плеер</span><span class="period">.</span>' },
+    system:    { kicker: 'Система',              title: 'Системные <span class="accent">настройки</span><span class="period">.</span>' },
+    about:     { kicker: 'Информация',           title: 'Об <span class="accent">устройстве</span><span class="period">.</span>' }
   };
 
   // ─── State ───
@@ -21,12 +20,13 @@
     playing: true,
     currentUrl: 'http://192.168.1.10:8080/stream.ts',
     uptimeSeconds: (2 * 3600) + (14 * 60) + 36,
-    logs: []
+    switching: false
   };
 
   // ─── Helpers ───
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+  const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function pad(n) { return String(n).padStart(2, '0'); }
 
@@ -44,6 +44,7 @@
 
   function showToast(message, type) {
     const el = $('#toast');
+    if (!el) return;
     el.textContent = message;
     el.className = 'toast show' + (type ? ' ' + type : '');
     clearTimeout(showToast._t);
@@ -57,7 +58,7 @@
   }
 
   function detectProtocol(url) {
-    const u = url.trim().toLowerCase();
+    const u = (url || '').trim().toLowerCase();
     if (u.startsWith('rtsp://')) return 'RTSP';
     if (u.startsWith('udp://') || u.startsWith('rtp://')) return 'UDP';
     if (u.includes('.m3u8')) return 'HLS';
@@ -67,7 +68,7 @@
   }
 
   function guessContainer(url) {
-    const u = url.toLowerCase();
+    const u = (url || '').toLowerCase();
     if (u.includes('.m3u8')) return 'HLS (MPEG-TS)';
     if (u.startsWith('rtsp://')) return 'RTSP/RTP';
     if (u.startsWith('udp://')) return 'MPEG-TS (UDP)';
@@ -76,14 +77,23 @@
   }
 
   function scrollToTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (reduceMotion()) {
+      window.scrollTo(0, 0);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
+
+  // ─── Footer year ───
+  const footerYear = $('#footerYear');
+  if (footerYear) footerYear.textContent = String(new Date().getFullYear());
 
   // ─── Navigation ───
   const navItems = $$('.nav-item[data-page]');
   const pages = $$('.page[id^="page-"]');
-  const sidebar = $('.sidebar');
+  const sidebar = $('#sidebar');
   const mobileToggle = $('#mobileNavToggle');
+  const navIndicator = $('#navIndicator');
 
   // Overlay for mobile nav
   const overlay = document.createElement('div');
@@ -93,11 +103,13 @@
   function openNav() {
     sidebar.classList.add('open');
     overlay.classList.add('show');
+    mobileToggle.classList.add('open');
     mobileToggle.setAttribute('aria-expanded', 'true');
   }
   function closeNav() {
     sidebar.classList.remove('open');
     overlay.classList.remove('show');
+    mobileToggle.classList.remove('open');
     mobileToggle.setAttribute('aria-expanded', 'false');
   }
 
@@ -109,8 +121,52 @@
     if (e.key === 'Escape') closeNav();
   });
 
-  function goToPage(name) {
+  function positionNavIndicator(animate) {
+    const active = $('.nav-item.active', sidebar);
+    if (!active || !navIndicator) return;
+    const nav = active.parentElement;
+    const navRect = nav.getBoundingClientRect();
+    const itemRect = active.getBoundingClientRect();
+    const top = itemRect.top - navRect.top + nav.scrollTop;
+    if (!animate) navIndicator.style.transition = 'none';
+    navIndicator.style.opacity = '1';
+    navIndicator.style.transform = `translateY(${top}px)`;
+    navIndicator.style.height = `${active.offsetHeight}px`;
+    if (!animate) {
+      // force reflow then restore transition
+      navIndicator.offsetHeight; // eslint-disable-line no-unused-expressions
+      navIndicator.style.transition = '';
+    }
+  }
+
+  window.addEventListener('resize', () => positionNavIndicator(false));
+
+  function revealPage(pageEl) {
+    const items = $$('.reveal', pageEl);
+    items.forEach((el, i) => {
+      el.classList.remove('is-visible');
+      el.style.setProperty('--reveal-delay', reduceMotion() ? '0ms' : `${Math.min(i * 60, 360)}ms`);
+    });
+    // Trigger reveal on next frame
+    requestAnimationFrame(() => {
+      items.forEach((el) => el.classList.add('is-visible'));
+    });
+  }
+
+  function goToPage(name, opts) {
+    const options = opts || {};
     if (!PAGE_META[name]) return;
+    if (state.switching && !options.force) return;
+
+    const current = $('.page.active');
+    const next = $('#page-' + name);
+    if (!next) return;
+
+    if (current === next) {
+      closeNav();
+      return;
+    }
+
     state.page = name;
 
     navItems.forEach(btn => {
@@ -119,19 +175,45 @@
       if (active) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     });
-
-    pages.forEach(p => {
-      p.classList.toggle('active', p.id === 'page-' + name);
-    });
+    positionNavIndicator(!reduceMotion());
 
     const meta = PAGE_META[name];
     $('#pageKicker').textContent = meta.kicker;
     $('#pageTitle').innerHTML = meta.title;
 
+    const finishSwitch = () => {
+      pages.forEach(p => { p.classList.remove('active', 'leaving'); });
+      next.classList.add('active');
+      state.switching = false;
+      revealPage(next);
+      scrollToTop();
+      try { history.replaceState(null, '', '#' + name); } catch (_) { /* ignore */ }
+    };
+
+    if (reduceMotion() || !current) {
+      finishSwitch();
+    } else {
+      state.switching = true;
+      current.classList.add('leaving');
+      current.classList.remove('active');
+      const onDone = (e) => {
+        if (e.target !== current || e.animationName !== 'pageOut') return;
+        current.removeEventListener('animationend', onDone);
+        current.classList.remove('leaving');
+        finishSwitch();
+      };
+      current.addEventListener('animationend', onDone);
+      // Fallback in case animationend doesn't fire
+      setTimeout(() => {
+        if (state.switching) {
+          current.removeEventListener('animationend', onDone);
+          current.classList.remove('leaving');
+          finishSwitch();
+        }
+      }, 260);
+    }
+
     closeNav();
-    scrollToTop();
-    // Update hash (nice to have, harmless for file://)
-    try { history.replaceState(null, '', '#' + name); } catch (_) { /* ignore */ }
   }
 
   navItems.forEach(btn => {
@@ -149,15 +231,53 @@
 
   // Initial page from hash
   const initial = (location.hash || '').replace('#', '');
-  if (initial && PAGE_META[initial]) goToPage(initial);
-  else goToPage('dashboard');
+  const startPage = (initial && PAGE_META[initial]) ? initial : 'dashboard';
+  // Set initial state without animation
+  pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + startPage));
+  navItems.forEach(btn => {
+    const active = btn.dataset.page === startPage;
+    btn.classList.toggle('active', active);
+    if (active) btn.setAttribute('aria-current', 'page');
+  });
+  state.page = startPage;
+  $('#pageKicker').textContent = PAGE_META[startPage].kicker;
+  $('#pageTitle').innerHTML = PAGE_META[startPage].title;
+  positionNavIndicator(false);
+  requestAnimationFrame(() => {
+    revealPage($('#page-' + startPage));
+    // Animate meters in after reveal
+    animateMeters();
+  });
+
+  // ─── Meters ───
+  function animateMeters() {
+    // Trigger CSS transition by setting width after paint
+    $$('.meter-bar').forEach(bar => {
+      const target = bar.getAttribute('style')?.match(/width:\s*([^;]+)/)?.[1] || bar.style.width;
+      if (!target) return;
+      bar.dataset.targetWidth = target;
+      bar.style.width = '0%';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => { bar.style.width = target; });
+      });
+    });
+  }
+
+  function setMeter(id, percent) {
+    const bar = $('#' + id);
+    if (!bar) return;
+    const val = Math.max(0, Math.min(100, percent)) + '%';
+    bar.style.width = val;
+  }
 
   // ─── Uptime ───
   function tickUptime() {
     state.uptimeSeconds += 1;
     const t = formatUptime(state.uptimeSeconds);
-    $('#topUptime').textContent = t;
-    $('#statUptime').textContent = t;
+    const top = $('#topUptime');
+    const stat = $('#statUptime');
+    if (top) top.textContent = t;
+    if (stat) stat.textContent = t;
   }
   tickUptime();
   setInterval(tickUptime, 1000);
@@ -176,6 +296,12 @@
   setInterval(jitterBitrate, 3000);
 
   // ─── Logs ───
+  function updateLogCount() {
+    const box = $('#sysLog');
+    const count = $('#logCount');
+    if (box && count) count.textContent = String(box.children.length);
+  }
+
   function appendLog(level, message, targetId) {
     const targets = targetId ? [$('#' + targetId)] : [$('#dashLog'), $('#sysLog')];
     targets.forEach(box => {
@@ -189,15 +315,18 @@
         '<span class="log-msg"></span>';
       line.querySelector('.log-msg').textContent = message;
       box.appendChild(line);
-      // keep reasonable size
       while (box.children.length > 200) box.removeChild(box.firstChild);
       box.scrollTop = box.scrollHeight;
     });
+    updateLogCount();
+    applyLogFilter();
   }
+
+  updateLogCount();
 
   // ─── Quick actions (dashboard) ───
   function doReboot() {
-    showToast('Перезагрузка запланирована… (прототип)', 'warn');
+    showToast('Перезагрузка запланирована (прототип).', 'warn');
     appendLog('warn', 'system: перезагрузка по запросу пользователя (webui)');
   }
 
@@ -219,8 +348,8 @@
           showToast('Кэш очищен.', 'success');
           break;
         case 'identify':
-          appendLog('info', 'gpio: LED идентификации — мигание 5 сек');
-          showToast('LED на корпусе мигает… ✦');
+          appendLog('info', 'gpio: индикатор идентификации — мигание 5 сек');
+          showToast('Индикатор на корпусе мигает.');
           break;
         default:
           showToast('Действие недоступно в прототипе.');
@@ -244,9 +373,7 @@
     const isStatic = netMode.value === 'static';
     staticBlocks.forEach(block => {
       if (!block) return;
-      block.querySelectorAll('input').forEach(inp => {
-        inp.disabled = !isStatic;
-      });
+      block.querySelectorAll('input').forEach(inp => { inp.disabled = !isStatic; });
       block.style.opacity = isStatic ? '1' : '0.55';
     });
   }
@@ -271,11 +398,9 @@
     const ip = $('#netIp').value.trim() || netDefaults.ip;
     const host = $('#netHost').value.trim() || netDefaults.host;
 
-    // Update UI
     $('#kvIp').textContent = ip;
     $('#topIp').textContent = ip;
     $('#statIp').textContent = ip;
-    // Update the "режим" row (last-but-one in kv list) - simple approach: find by text
     $$('#page-network .kv').forEach(row => {
       const key = row.querySelector('.kv-key');
       const val = row.querySelector('.kv-val');
@@ -305,58 +430,72 @@
     const proto = detectProtocol(urlText);
     const container = guessContainer(urlText);
 
-    // Badges
     const badgeHtmlPlaying = '<span class="dot dot-ok inline"></span>PLAYING';
     const badgeHtmlStopped = '<span class="dot dot-off inline"></span>STOPPED';
-    $('#playerBadge').innerHTML = playing ? badgeHtmlPlaying : badgeHtmlStopped;
-    $('#playerBadge').classList.toggle('badge-live', playing);
-    $('#mediaBadge').innerHTML = playing ? badgeHtmlPlaying : badgeHtmlStopped;
-    $('#mediaBadge').classList.toggle('badge-live', playing);
 
-    // Dashboard
-    $('#npUrl').textContent = urlText;
-    $('#dashTogglePlay').textContent = playing ? 'Пауза' : 'Запустить';
-    $('#npBitrate').textContent = playing ? '4.2 Мбит/с' : '—';
-
-    // Media page
-    $('#pvState').textContent = playing ? 'ВОСПРОИЗВЕДЕНИЕ' : 'ОСТАНОВЛЕНО';
-    $('#pvUrl').textContent = urlText;
-    $('#pState').textContent = playing ? 'Playing' : 'Stopped';
-    $('#pContainer').textContent = container;
-    $('#pBitrate').textContent = playing ? '4.2 Мбит/с' : '0 Мбит/с';
-    $('#pBuffer').textContent = playing ? '72%' : '0%';
-    $('#bufBar').style.width = playing ? '72%' : '0%';
-
-    // Player visual icon
-    const pvIcon = $('#pvIcon');
-    if (playing) {
-      pvIcon.classList.remove('stopped');
-      pvIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 6.5v11l9-5.5z"/></svg>';
-    } else {
-      pvIcon.classList.add('stopped');
-      pvIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';
+    const playerBadge = $('#playerBadge');
+    const mediaBadge = $('#mediaBadge');
+    if (playerBadge) {
+      playerBadge.innerHTML = playing ? badgeHtmlPlaying : badgeHtmlStopped;
+      playerBadge.classList.toggle('badge-live', playing);
+    }
+    if (mediaBadge) {
+      mediaBadge.innerHTML = playing ? badgeHtmlPlaying : badgeHtmlStopped;
+      mediaBadge.classList.toggle('badge-live', playing);
     }
 
-    // Playlist active state
+    const npUrl = $('#npUrl');
+    const dashTogglePlay = $('#dashTogglePlay');
+    const npBitrate = $('#npBitrate');
+    if (npUrl) npUrl.textContent = urlText;
+    if (dashTogglePlay) dashTogglePlay.textContent = playing ? 'Пауза' : 'Запустить';
+    if (npBitrate) npBitrate.textContent = playing ? '4.2 Мбит/с' : '—';
+
+    const pvState = $('#pvState');
+    const pvUrl = $('#pvUrl');
+    const pState = $('#pState');
+    const pContainer = $('#pContainer');
+    const pBitrate = $('#pBitrate');
+    const pBuffer = $('#pBuffer');
+    if (pvState) pvState.textContent = playing ? 'Воспроизведение' : 'Остановлено';
+    if (pvUrl) pvUrl.textContent = urlText;
+    if (pState) pState.textContent = playing ? 'Playing' : 'Stopped';
+    if (pContainer) pContainer.textContent = container;
+    if (pBitrate) pBitrate.textContent = playing ? '4.2 Мбит/с' : '0 Мбит/с';
+    if (pBuffer) pBuffer.textContent = playing ? '72%' : '0%';
+    setMeter('bufBar', playing ? 72 : 0);
+
+    const pvIcon = $('#pvIcon');
+    if (pvIcon) {
+      if (playing) {
+        pvIcon.classList.remove('stopped');
+        pvIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 6.5v11l9-5.5z"/></svg>';
+      } else {
+        pvIcon.classList.add('stopped');
+        pvIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';
+      }
+    }
+
     $$('.playlist-item').forEach(item => {
       item.classList.toggle('active', item.dataset.url === urlText);
     });
 
-    // Meta in dashboard
-    const metaProto = $('#page-dashboard .np-meta .meta-value');
-    // Update protocol label (first meta-value in np-meta)
+    // Update protocol label in dashboard meta
     const metaVals = $$('#page-dashboard .np-meta .meta-value');
-    if (metaVals[0]) metaVals[0].textContent = proto + (container.includes('MPEG-TS') && proto === 'HTTP' ? '/TS' : '');
+    if (metaVals[0]) {
+      const protoLabel = proto + (container.includes('MPEG-TS') && proto === 'HTTP' ? '/TS' : '');
+      metaVals[0].textContent = protoLabel;
+    }
   }
 
   function startStream(url) {
-    const u = (url || streamUrlInput.value).trim();
+    const u = (url || (streamUrlInput ? streamUrlInput.value : '')).trim();
     if (!u) {
       setStatus(playerStatus, 'Укажите URL потока.', 'error');
-      streamUrlInput.focus();
+      if (streamUrlInput) streamUrlInput.focus();
       return;
     }
-    streamUrlInput.value = u;
+    if (streamUrlInput) streamUrlInput.value = u;
     setPlaying(true, u);
     appendLog('ok', `player: запуск потока ${u}`);
     appendLog('info', `video: декодер инициализирован (${detectProtocol(u)})`);
@@ -369,54 +508,67 @@
     setStatus(playerStatus, 'Поток остановлен.');
   }
 
-  $('#playerForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    startStream();
-  });
+  const playerForm = $('#playerForm');
+  if (playerForm) {
+    playerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      startStream();
+    });
+  }
 
-  $('#stopBtn').addEventListener('click', () => {
-    stopStream();
-    showToast('Поток остановлен.');
-  });
+  const stopBtn = $('#stopBtn');
+  if (stopBtn) {
+    stopBtn.addEventListener('click', () => {
+      stopStream();
+      showToast('Поток остановлен.');
+    });
+  }
 
   // Playlist clicks
   $$('.playlist-item').forEach(item => {
     item.addEventListener('click', () => {
       const url = item.dataset.url || '';
-      streamUrlInput.value = url;
+      if (streamUrlInput) streamUrlInput.value = url;
       startStream(url);
-      showToast('Запуск потока: ' + (item.querySelector('.playlist-name')?.textContent || 'поток'));
+      const name = item.querySelector('.playlist-name')?.textContent || 'поток';
+      showToast('Запуск потока: ' + name);
     });
   });
 
   // Dashboard toggle
-  $('#dashTogglePlay').addEventListener('click', () => {
-    if (state.playing) {
-      stopStream();
-      showToast('Пауза / остановка.');
-    } else {
-      startStream(state.currentUrl);
-      showToast('Воспроизведение запущено.', 'success');
-    }
-  });
+  const dashTogglePlay = $('#dashTogglePlay');
+  if (dashTogglePlay) {
+    dashTogglePlay.addEventListener('click', () => {
+      if (state.playing) {
+        stopStream();
+        showToast('Воспроизведение остановлено.');
+      } else {
+        startStream(state.currentUrl);
+        showToast('Воспроизведение запущено.', 'success');
+      }
+    });
+  }
 
   // Initialize player state
   setPlaying(true, state.currentUrl);
 
   // ─── System: update ───
-  $('#updateForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const fileInput = $('#fwFile');
-    const file = fileInput.files && fileInput.files[0];
-    if (!file) {
-      setStatus($('#updateStatus'), 'Выберите файл прошивки.', 'error');
-      return;
-    }
-    const name = file.name;
-    appendLog('warn', `update: загружен файл ${name} (${Math.round(file.size / 1024)} КБ) — проверка (прототип)`);
-    setStatus($('#updateStatus'), `Файл "${name}" принят. Установка в прототипе не выполняется.`, 'success');
-    showToast('Обновление: файл принят (прототип).', 'warn');
-  });
+  const updateForm = $('#updateForm');
+  if (updateForm) {
+    updateForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fileInput = $('#fwFile');
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) {
+        setStatus($('#updateStatus'), 'Выберите файл прошивки.', 'error');
+        return;
+      }
+      const name = file.name;
+      appendLog('warn', `update: загружен файл ${name} (${Math.round(file.size / 1024)} КБ) — проверка (прототип)`);
+      setStatus($('#updateStatus'), `Файл «${name}» принят. Установка в прототипе не выполняется.`, 'success');
+      showToast('Обновление: файл принят (прототип).', 'warn');
+    });
+  }
 
   // ─── System: toggles ───
   function wireToggle(id, label, onMsg, offMsg) {
@@ -435,11 +587,15 @@
   wireToggle('toggleAutoplay', 'Автозапуск плеера', 'включён', 'отключён');
 
   // ─── System: reboot buttons ───
-  $('#btnReboot').addEventListener('click', doReboot);
-  $('#btnRebootBootloader').addEventListener('click', () => {
-    appendLog('warn', 'system: запрос перезагрузки в загрузчик (bootloader)');
-    showToast('Перезагрузка в загрузчик… (прототип)', 'warn');
-  });
+  const btnReboot = $('#btnReboot');
+  if (btnReboot) btnReboot.addEventListener('click', doReboot);
+  const btnRebootBootloader = $('#btnRebootBootloader');
+  if (btnRebootBootloader) {
+    btnRebootBootloader.addEventListener('click', () => {
+      appendLog('warn', 'system: запрос перезагрузки в загрузчик (bootloader)');
+      showToast('Перезагрузка в загрузчик (прототип).', 'warn');
+    });
+  }
 
   // ─── System: logs filter/clear/refresh ───
   const logFilter = $('#logFilter');
@@ -452,25 +608,49 @@
       const show = activeFilter === 'all' || level === activeFilter;
       line.style.display = show ? '' : 'none';
     });
+    updateLogCount();
   }
 
-  logFilter.addEventListener('click', (e) => {
-    const chip = e.target.closest('.chip[data-filter]');
-    if (!chip) return;
-    activeFilter = chip.dataset.filter;
-    $$('.chip', logFilter).forEach(c => c.classList.toggle('active', c === chip));
-    applyLogFilter();
-  });
+  if (logFilter) {
+    logFilter.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip[data-filter]');
+      if (!chip) return;
+      activeFilter = chip.dataset.filter;
+      $$('.chip', logFilter).forEach(c => c.classList.toggle('active', c === chip));
+      applyLogFilter();
+    });
+  }
 
-  $('#btnClearLog').addEventListener('click', () => {
-    $('#sysLog').innerHTML = '';
-    showToast('Журнал очищен.');
-  });
+  const btnClearLog = $('#btnClearLog');
+  if (btnClearLog) {
+    btnClearLog.addEventListener('click', () => {
+      const sysLog = $('#sysLog');
+      if (sysLog) sysLog.innerHTML = '';
+      updateLogCount();
+      showToast('Журнал очищен.');
+    });
+  }
 
-  $('#btnRefreshLog').addEventListener('click', () => {
-    appendLog('info', 'webui: журнал обновлён');
-    applyLogFilter();
-    showToast('Журнал обновлён.');
+  const btnRefreshLog = $('#btnRefreshLog');
+  if (btnRefreshLog) {
+    btnRefreshLog.addEventListener('click', () => {
+      appendLog('info', 'webui: журнал обновлён');
+      applyLogFilter();
+      showToast('Журнал обновлён.');
+    });
+  }
+
+  // ─── Collapsibles ───
+  $$('.collapse-toggle').forEach(btn => {
+    const targetId = btn.getAttribute('aria-controls');
+    const body = targetId ? document.getElementById(targetId) : null;
+    const container = btn.closest('.collapse');
+    if (!body || !container) return;
+
+    btn.addEventListener('click', () => {
+      const open = container.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
   });
 
 })();
