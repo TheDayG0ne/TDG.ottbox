@@ -59,3 +59,20 @@ timeout 2 /home/thedayg0ne/vip1003g_work/qemu/qemu-bench/qemu-src/build/qemu-sys
   -initrd /home/thedayg0ne/vip1003g_work/src/initramfs.cpio.gz \
   -append "console=ttyAS0,115200 earlyprintk loglevel=8 rdinit=/init"
 ```
+
+## PDK7105 kernel experiment
+
+Built `pdk7105_defconfig` (STx7105 board-aware) from the same STLinux source:
+- output: `/home/thedayg0ne/vip1003g_work/src/kernel-out-pdk7105/vmlinux`
+- ELF entry: `0x8c002000` (different virtual/load layout than VIP19x3 kernel)
+
+Build notes (local source was damaged by `mrproper`; restored `scripts/kconfig` from original cpio and regenerated parser with `bison -p zconf` / `flex -Pzconf`):
+- disabled `CONFIG_MTD` / `CONFIG_SQUASHFS` for QEMU-only bring-up build
+- added missing `#include <linux/err.h>` in `drivers/stm/pio.c`
+- stubbed `mm_sysfs_init()` in `arch/sh/mm/init.c` to avoid undefined `kernel_subsys` link
+
+Boot result in current `-M vip1003g`:
+- does not boot (jumps to `0x8c002000` / no console), because QEMU VIP1003G machine currently assumes VIP19x3/STLinux 29-bit RAM layout (`0x0c000000`) and loader/entry assumptions differ.
+
+Implication:
+- need either a VIP19x3/STi7105-matching kernel+board config, or adapt QEMU loader/memory map for 7105 reference kernels.
