@@ -82,3 +82,23 @@ Implication:
 Patched `drivers/stm/sysconf.c` (local build tree) to return a dummy sysconf field instead of BUG when `sysconf_groups_num == 0`.
 - build: `src/kernel-out-sysconfhack/vmlinux` (based on `src/kernel-out/config`, MTD/SQUASHFS disabled for build)
 - boot result: still no console; trace shows `sh_cpu_init` detects CPU type 44 and takes a `tiny_panic` path in this build/config variant (needs config/source reconciliation). Not a usable boot image yet.
+
+## OSSK VIP19x3 kernel (2.6.32.59_stm24_0211) experiment
+
+Source: `vip19x0.arris` SourceForge OSSK `kreatv-kit-ossk_4.6_to_4.9_st40.tgz` (`base/3pp/linux-st`).
+- Kernel: `linux-sh4-2.6.32.59_stm24_0211` (matches real VIP1003 bootlog from antnks).
+- Board: `arch/sh/boards/mach-vip19x3/setup.c` (machvec `vip19x3`), plus `mach-vip` shared code.
+- Config: `kernel-vip19x3.config`.
+
+Local build:
+- Source: `/home/thedayg0ne/vip1003g_work/src/kernel-vip19x3/linux-sh4-2.6.32.59_stm24_0211`
+- Applied 100/100 OSSK patches from `series`.
+- Copied missing `linux-common/net/ipv4/igmp_stat.{c,h}` (required by igmp_statistics patch).
+- Host-tool fixes for modern system: `scripts/mod/elflib.c` (gcc), `kernel/timeconst.pl` (perl).
+
+Boot result on QEMU `-M vip1003g`:
+- Kernel enters `sh_cpu_init` -> `panic("Unknown CPU")` because QEMU default CPU is `SH7751R` (qemu-bench `sti7105.c` sets `TYPE_SH7751R_CPU`) while VIP19x3/STx7105 expects ST40-300 PVR/PRR (probe supports 0x9090.. PRR-based STX7105 IDs).
+- Bring-up hack tested: force unknown/SH7751R-mismatch to `CPU_STX7105` in `arch/sh/kernel/cpu/sh4/probe.c` (local source patch only). Rebuild in progress.
+
+Implication:
+- For real VIP19x3 kernel boot in qemu-bench, QEMU needs an ST40-300/STx7105-compatible CPU model (or at least PVR/PRR emulation) in addition to device/MMIO stubs.
