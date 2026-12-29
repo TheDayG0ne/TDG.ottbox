@@ -8,18 +8,16 @@ mkdir -p "$OUT"
 rm -rf "$OUT/www"
 cp -r "$ROOT/webui" "$OUT/www"
 
-# 2) Initramfs (requires prebuilt busybox/initramfs from vip1003g_work/src)
-if [ -f "$ROOT/../initramfs.cpio.gz" ]; then
-  cp "$ROOT/../initramfs.cpio.gz" "$OUT/initramfs.cpio.gz"
-elif [ -f "/home/thedayg0ne/vip1003g_work/src/initramfs.cpio.gz" ]; then
-  cp /home/thedayg0ne/vip1003g_work/src/initramfs.cpio.gz "$OUT/initramfs.cpio.gz"
+# 2) Initramfs (from workdir if present)
+if [ -f "/home/thedayg0ne/vip1003g_work/src/initramfs.cpio.gz" ]; then
+  cp "/home/thedayg0ne/vip1003g_work/src/initramfs.cpio.gz" "$OUT/initramfs.cpio.gz"
 fi
 
 # 3) Metadata
 cat > "$OUT/firmware-info.txt" <<INFO
-name=vip1003g-firmware
+name=TDG.ottbox
 brand=TheDayG0ne
-target=Motorola VIP1003G (STi7105 / SH4)
+target=Motorola VIP1003G (STi7105 / SH4) + x86/x86_64 + Raspberry Pi ARM32/ARM64
 mode=qemu-first
 webui=www/index.html
 initramfs=initramfs.cpio.gz
