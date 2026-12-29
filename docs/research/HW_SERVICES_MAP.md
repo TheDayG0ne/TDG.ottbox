@@ -72,3 +72,19 @@ VIP19x3:
 - `/etc/ifplugd/ifplugd.action`
 - `/etc/lircd.conf`
 - `/etc/branding/branding.conf`
+
+## VIP19x3 OSSK (SourceForge, KreaTV 4.6-4.9 ST40)
+
+Найдено в `kreatv-kit-ossk_4.6_to_4.9_st40.tgz` (base/3pp/linux-st):
+- Kernel: `linux-sh4-2.6.32.59_stm24_0211` (STLinux 2.4) — совпадает с bootlog VIP1003 (`2.6.32.59_stm24_0211`, machvec `vip19x3`).
+- Board: `arch/sh/boards/mach-vip19x3/setup.c` (KreaTV VIP19x3, ARRIS/Motorola).
+- Mach header: `arch/sh/include/mach-vip19x3/mach/vip19xx.h`.
+- Shared: `arch/sh/boards/mach-vip/{bootmem.c,Kconfig}`.
+- Configs: `kernel-vip19x3.config`, `kernel-debug-vip19x3.config`, `kernel-firmware-vip19x3.config`.
+- Patches: `patches/` (series, ~100 entries применяются).
+- NOR: 4MB @ 0x00000000, EMI bank 0, FFS size 7*64KB.
+- NAND: base 0x01000000, EMI bank 1.
+- GPIO (из setup): `VIP19X3_PHY_MODE=stm_gpio(14,3)`, `PHY_RESET=stm_gpio(14,4)`, `ATTINY_CS=stm_gpio(2,4)`, `TUNER_INT=stm_gpio(13,3)`, `MDINT=ILC_EXT_IRQ(6)`.
+
+Локальный путь распаковки: `/home/thedayg0ne/vip1003g_work/src/ossk/base/3pp/linux-st/`.
+Рабочая сборка (эксперимент): `/home/thedayg0ne/vip1003g_work/src/kernel-vip19x3/`.
