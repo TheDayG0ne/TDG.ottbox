@@ -1,31 +1,55 @@
-# vip1003g-firmware
+# TDG.ottbox
 
-Custom firmware (work-in-progress) for **Motorola/Arris VIP1003G** (STi7105 / ST40 SH-4).
+Кастомная прошивка/интерфейс **TDG.ottbox** для:
+- **Motorola/Arris VIP1003G** (STi7105 / ST40 SH4) — цель для QEMU/устройства;
+- **Generic x86_64** (план/скелет сборки) — образ диска и установочный ISO.
 
-> **Testing target: QEMU (`qemu-bench`), not real hardware.** Real-device flashing is risky and not the default path here.
+> Репозиторий переименован из `vip1003g-firmware` в `TDG.ottbox`.
 
-## Goals
-- Modern web UI for the box (matching https://testsite.tdgx.ru design).
-- Reproducible build/packaging for VIP1003G firmware bundle format.
-- Testable in QEMU (ST40/STi7105 machine support being added to OpenIPC/qemu-bench).
+## Что уже есть
 
-## Repo layout
-- `webui/` — static web interface (vanilla HTML/CSS/JS, RU). Can be served by any lightweight HTTP server on the box.
-- `packaging/` — notes/scripts for assembling the VIP1003G update bundle.
-- `docs/` — firmware format notes, design brief.
+- `webui/` — веб-панель управления и экранный интерфейс (TDG.ottbox UI).
+- `docs/` — заметки по сборке ядра/initramfs и формату прошивки.
+- `build/` — скрипты упаковки артефактов.
 
-## Web UI
-Local preview:
+## Структура (Buildroot-based, в разработке)
+
+- `buildroot-external/` — внешний BR2_EXTERNAL для Buildroot.
+  - `configs/` — дефконфиги целей.
+  - `board/vip1003g/` — файлы/оверлеи для VIP1003G (QEMU/SH4).
+  - `board/generic-x86_64/` — файлы/оверлеи для Generic x86_64.
+  - `package/tdg-webui/` — пакет установки web UI в rootfs.
+- `scripts/` — скрипты сборки.
+
+## Цели сборки (план)
+
+| Цель | Архитектура | Формат | Статус |
+|---|---|---:|---|
+| `vip1003g_qemu_defconfig` | SH4 (ST40) | kernel + initramfs/rootfs (QEMU) | скелет |
+| `tdgottbox_x86_64_defconfig` | x86_64 | `.img` + `.iso` (BIOS/UEFI) | скелет |
+| `tdgottbox_x86_defconfig` | i686 (IA32/x86) | `.img` + `.iso` (BIOS) | скелет |
+| `tdgottbox_aarch64_defconfig` | ARM64 | `.img` | скелет |
+| `tdgottbox_armv7_defconfig` | ARMv7 | `.img` | скелет |
+
+> x86_64/x64 — одно и то же семейство; x86/IA32 — 32-bit x86. Универсальный один образ для x86 и ARM невозможен; универсальный ISO возможен для BIOS+UEFI в рамках одной архитектуры.
+
+## Быстрый старт (скелет)
+
 ```bash
-cd webui
-python3 -m http.server 8080
+# 1) получить Buildroot
+./scripts/fetch-buildroot.sh
+
+# 2) собрать цель
+./scripts/build.sh tdgottbox_x86_64_defconfig
+
+# VIP1003G (QEMU/SH4) — потребуются STLinux kernel/headers или совместимая конфигурация
+./scripts/build.sh vip1003g_qemu_defconfig
 ```
 
-## Firmware bundle format (VIP1003G)
-See `docs/FIRMWARE_FORMAT.md`. The stock KreaTV boot expects a signed `firmware.bin` script + `rootfs.bin` + `branding.bin` + `splashimage.bmp`.
+## VIP1003G / STi7105
 
-## Toolchain / SDK
-See companion repo: `vip1003g-sdk` (ST40 toolchain from KreaTV 4.2 OSSK).
+Для VIP1003G используется SH4/ST40 тулчейн и STLinux-ядро (см. `docs/`). Buildroot используется как система сборки rootfs/userspace; ядро для STi7105 пока берётся из STLinux/проверенных сборок.
 
-## Status
-WIP. Base system/rootfs comes from vendor KreaTV components; this repo focuses on our replaceable layer (UI, services, packaging, qemu test flow).
+## Лицензия
+
+TBD.

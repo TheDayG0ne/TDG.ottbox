@@ -1,0 +1,6 @@
+/output/
+/third_party/
+/dl/
+/.ccache/
+*.swp
+.DS_Store

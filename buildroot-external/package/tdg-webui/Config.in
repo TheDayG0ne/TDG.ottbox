@@ -1,0 +1,6 @@
+config BR2_PACKAGE_TDG_WEBUI
+	bool "tdg-webui"
+	help
+	  TDG.ottbox web UI (static files served by httpd).
+
+	  https://github.com/TheDayG0ne/TDG.ottbox

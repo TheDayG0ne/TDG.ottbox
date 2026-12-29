@@ -1,0 +1,1 @@
+source "$BR2_EXTERNAL_TDG_OTTBOX_PATH/package/tdg-webui/Config.in"
