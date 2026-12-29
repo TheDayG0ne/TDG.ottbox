@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>VIP1003G · Экран</title>
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#050408;--bg-card:linear-gradient(135deg,#1a1122,#0c0910 70%);--text:#f7f4ff;--muted:#a99eb5;--accent:#c99bff;--accent-soft:#d2a4ff;--accent-strong:#d3afff;--border:#ffffff1c;--border-accent:#b780e936;--radius:10px}
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;font-family:Manrope,sans-serif;color:var(--text);background:var(--bg);overflow:hidden}
+    .screen{position:relative;min-height:100%;padding:48px 64px;display:flex;flex-direction:column;gap:28px;
+      background:radial-gradient(ellipse at 74% 9%, #30124a 0, transparent 31%),radial-gradient(ellipse at 5% 45%, #160a24 0, transparent 26%),#050408}
+    .screen::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.32;background-image:radial-gradient(#dabfff 1px,transparent 1px);background-size:65px 65px;mask-image:linear-gradient(#000,transparent 72%)}
+    .glow{position:absolute;border-radius:50%;filter:blur(10px);pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+    .glow-a{width:520px;height:520px;right:8%;top:10%;background:radial-gradient(circle,#7f45c455 0%,transparent 68%)}
+    .glow-b{width:420px;height:420px;left:20%;bottom:8%;background:radial-gradient(circle,#5a2e8a33 0%,transparent 70%);animation-duration:18s;animation-direction:alternate-reverse}
+    @keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(30px,-20px,0) scale(1.06)}}
+    .top,.main,.bottom{position:relative;z-index:2}
+    .top{display:flex;align-items:flex-start;justify-content:space-between;gap:24px}
+    .brand{display:flex;align-items:center;gap:18px}
+    .brand-logo{width:72px;height:72px;border-radius:18px;object-fit:cover;border:1px solid #d7a6ff66;box-shadow:0 0 36px #ae4dff55;background:#140b1e;animation:floatLogo 5s ease-in-out infinite}
+    @keyframes floatLogo{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    .brand-name{font-size:28px;font-weight:800;letter-spacing:.01em}
+    .brand-name .prompt{color:#cfabff;margin-right:8px}
+    .brand-sub{margin-top:6px;font:12px "Space Mono",monospace;color:#9f8cac;letter-spacing:.08em}
+    .clock-wrap{text-align:right}
+    .clock{font:700 54px/1 "Space Mono",monospace;letter-spacing:-.03em;color:#f5efff;text-shadow:0 0 30px #a940ff40;animation:clockIn .8s ease both}
+    @keyframes clockIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+    .date{margin-top:10px;font:12px "Space Mono",monospace;color:#b8a8ca;letter-spacing:.08em;text-transform:uppercase}
+    .main{flex:1;display:grid;grid-template-columns:1.35fr .9fr;gap:28px;align-items:stretch}
+    .panel{background:var(--bg-card);border:1px solid var(--border-accent);border-radius:14px;padding:34px;box-shadow:inset 0 1px #ffffff12;animation:panelIn .7s cubic-bezier(.2,.8,.2,1) both}
+    .panel:nth-child(2){animation-delay:.12s}
+    @keyframes panelIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    .kicker{font:700 11px "Space Mono",monospace;letter-spacing:.18em;color:var(--accent-soft);text-transform:uppercase;margin:0 0 16px}
+    .hero-title{margin:0;font-size:clamp(42px,5vw,78px);line-height:.95;letter-spacing:-.07em;font-weight:800}
+    .hero-title .accent{color:var(--accent);text-shadow:0 0 42px #a940ff6b}
+    .hero-text{margin:26px 0 0;max-width:760px;color:#b6a9c3;font-size:20px;line-height:1.75}
+    .status-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
+    .pill{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border-radius:999px;border:1px solid #b58bd34d;background:#140d1d;color:#eee7f8;font-size:13px;font-weight:700}
+    .dot{width:9px;height:9px;border-radius:50%;background:#6ddf9f;box-shadow:0 0 0 5px #6ddf9f1f;animation:pulse 2.2s ease-in-out infinite}
+    .dot.warn{background:#e6c36a;box-shadow:0 0 0 5px #e6c36a1f}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 5px #6ddf9f1f}50%{box-shadow:0 0 0 9px #6ddf9f10}}
+    .now-card{display:flex;flex-direction:column;gap:22px;height:100%}
+    .now-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .live-badge{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;background:#1a1024;border:1px solid #b780e936;font:11px "Space Mono",monospace;color:#d8c8ea}
+    .live-badge .dot{width:8px;height:8px}
+    .channel{font-size:34px;font-weight:800;letter-spacing:-.04em;margin:0}
+    .channel-sub{margin:8px 0 0;color:#b6a9c3;font-size:16px;line-height:1.7}
+    .meter{margin-top:auto}
+    .meter-label{display:flex;justify-content:space-between;gap:16px;font:11px "Space Mono",monospace;color:#b8a8ca;margin-bottom:10px}
+    .meter-track{height:10px;border-radius:999px;background:#251735;border:1px solid #ffffff12;overflow:hidden}
+    .meter-fill{height:100%;width:35%;border-radius:999px;background:linear-gradient(90deg,#8a5bd1,#d3afff);box-shadow:0 0 18px #b07cff88;transition:width .8s cubic-bezier(.22,.9,.2,1)}
+    .info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:8px}
+    .info{padding:16px 18px;border-radius:10px;background:#120b1a;border:1px solid #ffffff12}
+    .info-label{display:block;font:10px "Space Mono",monospace;color:#8f829b;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+    .info-value{font-size:16px;font-weight:700;color:#efe8f8}
+    .bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:6px 4px;color:#8f829b;font:11px "Space Mono",monospace;letter-spacing:.06em}
+    .bottom-right{display:flex;gap:18px;align-items:center}
+    .hint{color:#b8a8ca}
+    @media (max-width:1200px){.main{grid-template-columns:1fr}.clock{font-size:42px}}
+    @media (max-width:720px){.screen{padding:28px 20px}.top{flex-direction:column}.clock-wrap{text-align:left}.hero-text{font-size:17px}.info-grid{grid-template-columns:1fr}.bottom{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <div class="glow glow-a" aria-hidden="true"></div>
+    <div class="glow glow-b" aria-hidden="true"></div>
+
+    <header class="top">
+      <div class="brand">
+        <img class="brand-logo" src="assets/tdg-macbook.png" alt="TheDayG0ne" width="72" height="72">
+        <div>
+          <div class="brand-name"><span class="prompt">&gt;_</span>TheDayG0ne</div>
+          <div class="brand-sub">VIP1003G / ON-SCREEN UI</div>
+        </div>
+      </div>
+      <div class="clock-wrap">
+        <div class="clock" id="clock">00:00</div>
+        <div class="date" id="date">—</div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="panel">
+        <p class="kicker">IPTV приставка</p>
+        <h1 class="hero-title">VIP1003G <span class="accent">готов</span><span style="color:#c795ff">.</span></h1>
+        <p class="hero-text">Панель управления на устройстве. Откройте веб-интерфейс с другого устройства в той же сети, чтобы настроить подключение и запустить поток.</p>
+        <div class="status-row">
+          <span class="pill"><span class="dot"></span>Система работает</span>
+          <span class="pill"><span class="dot" id="netDot"></span><span id="netText">Сеть: получение адреса…</span></span>
+          <span class="pill"><span class="dot warn"></span><span id="playerPill">Плеер: ожидание потока</span></span>
+        </div>
+      </section>
+
+      <section class="panel now-card">
+        <div class="now-head">
+          <p class="kicker" style="margin:0">Сейчас</p>
+          <span class="live-badge"><span class="dot"></span>LIVE UI</span>
+        </div>
+        <div>
+          <h2 class="channel" id="channelName">Нет активного потока</h2>
+          <p class="channel-sub" id="channelSub">Укажите URL потока в веб-панели (HTTP / RTSP / UDP / HLS).</p>
+        </div>
+        <div class="info-grid">
+          <div class="info"><span class="info-label">Адрес панели</span><span class="info-value" id="uiAddr">http://vip1003g.local/</span></div>
+          <div class="info"><span class="info-label">Разрешение</span><span class="info-value">1920 × 1080</span></div>
+          <div class="info"><span class="info-label">Формат</span><span class="info-value" id="streamFormat">—</span></div>
+          <div class="info"><span class="info-label">Аптайм</span><span class="info-value" id="uptime">00:00:00</span></div>
+        </div>
+        <div class="meter">
+          <div class="meter-label"><span>Буфер</span><span id="bufVal">35%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="bufFill"></div></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <span>© <span id="year"></span> TheDayG0ne · thedayg0ne.ru</span>
+      <div class="bottom-right">
+        <span class="hint">HDMI / 1080p</span>
+        <span>VIP1003G firmware</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const pad = (n) => String(n).padStart(2, '0');
+      const clock = document.getElementById('clock');
+      const date = document.getElementById('date');
+      const year = document.getElementById('year');
+      const uptimeEl = document.getElementById('uptime');
+      const netText = document.getElementById('netText');
+      const netDot = document.getElementById('netDot');
+      const uiAddr = document.getElementById('uiAddr');
+      const bufFill = document.getElementById('bufFill');
+      const bufVal = document.getElementById('bufVal');
+      let uptime = 0;
+
+      function tickClock() {
+        const d = new Date();
+        clock.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+        date.textContent = d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      }
+      function tickUptime() {
+        uptime += 1;
+        const h = Math.floor(uptime / 3600);
+        const m = Math.floor((uptime % 3600) / 60);
+        const s = uptime % 60;
+        uptimeEl.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+      }
+      function animateBuffer() {
+        const v = 30 + Math.round(Math.random() * 18);
+        bufFill.style.width = v + '%';
+        bufVal.textContent = v + '%';
+      }
+      function setNetwork() {
+        const host = location.hostname || 'vip1003g.local';
+        uiAddr.textContent = 'http://' + host + '/';
+        // When opened from file:// we keep placeholder
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          netText.textContent = 'Сеть: подключено (' + host + ')';
+          netDot.style.background = '#6ddf9f';
+        } else {
+          netText.textContent = 'Сеть: ожидание подключения';
+        }
+      }
+
+      year.textContent = String(new Date().getFullYear());
+      tickClock();
+      setNetwork();
+      setInterval(tickClock, 1000);
+      setInterval(tickUptime, 1000);
+      setInterval(animateBuffer, 2500);
+    })();
+  </script>
+</body>
+</html>
