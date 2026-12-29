@@ -102,3 +102,19 @@ Boot result on QEMU `-M vip1003g`:
 
 Implication:
 - For real VIP19x3 kernel boot in qemu-bench, QEMU needs an ST40-300/STx7105-compatible CPU model (or at least PVR/PRR emulation) in addition to device/MMIO stubs.
+
+## OSSK VIP19x3 kernel bring-up (CPU/CCN findings)
+
+Built `linux-sh4-2.6.32.59_stm24_0211` (VIP19x3 board, 100/100 OSSK patches + linux-common igmp_stat files) with ST40 GCC 4.3.4.
+Local source: `/home/thedayg0ne/vip1003g_work/src/kernel-vip19x3/linux-sh4-2.6.32.59_stm24_0211`.
+Produced ELF: `.../vmlinux` (entry `0x80601000`, same as 2.6.23 build).
+
+Observed on qemu-bench `-M vip1003g` (SH7751R CPU):
+- Without CCN PVR/PRR values, kernel reads `CCN_PVR/PRR` as 0 (QEMU SH7751R model does not expose CCN regs; our P4 blanket stub was removed earlier) and probe falls to unknown CPU => `panic("Unknown CPU")`.
+- A source-only probe hack (force STX7105 when unknown/SH7751R PRR mismatch) made kernel progress into repeated printk activity, but it entered an early loop around `detect_cpu_and_cache_system` / CPU init (trace shows repeated `detect_cpu_and_cache_system` translations).
+- A QEMU CCN stub at `0xff000000` (PVR/PRR/CVR/RAMCR seeded for STx7105 cut 2.0) removed the unknown-PVR panic path, but kernel still loops early in `detect_cpu_and_cache_system` on SH7751R emulation.
+
+Conclusion:
+- `qemu-bench` needs a real ST40-300/STx7105 CPU model (or at least correct PVR/PRR/CVR/CPU feature behavior) for VIP19x3 2.6.32 kernel. MMIO stubs alone are insufficient.
+- Next QEMU-side step: add ST40-300 CPU type/PVR/PRR/CVR/RAMCR support in `target/sh4` (or a dedicated STx7105 CPU variant) and keep CCN registers CPU-owned (not a blind stub).
+- Next kernel-side step: once CPU identity is correct, debug next blocker from serial (current debug hook: temporary direct ASC TX write in `emit_log_char`, local only).
