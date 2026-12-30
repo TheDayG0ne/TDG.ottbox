@@ -168,3 +168,9 @@ Current blockers are clock-subsystem side effects from skipped/broken STx7105 cl
 - `clk_set_rate` / `stm_cpu_clk_update` crashes due to missing registered clocks
 
 Conclusion: boot path is viable in QEMU; next proper fix is a minimal STx7105 clockgen/clock registration model in QEMU (or a controlled QEMU-only clock bypass in kernel board code).
+
+## Clockgen register-seeding attempt
+
+- Tried removing clock-table skip and seeding STx7105 CKGA PLL0/PLL1 with non-zero pdiv/ndiv/mdiv values in QEMU stub.
+- Boot regressed to early `clk_register` divide crash (`clk_register_table/plat_clk_init`) because STx7105 clock driver expects consistent PLL/source/divider register semantics, not just non-zero fields.
+- For now, the only stable bring-up path to init stage is the local clock-bypass hack + null/ERR-safe clk API.
