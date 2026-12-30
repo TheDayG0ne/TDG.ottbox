@@ -215,3 +215,8 @@ Conclusion: boot path is viable in QEMU; next proper fix is a minimal STx7105 cl
 - ST40-300 CPU bring-up (`synco/icbi/prefi` behavior workarounds), CCN/LMI/EMI/clockgen stubs.
 - VIP19x3 kernel hacks: PMB skip, clock table bypass/null-safe clk, calibrate_delay fallback, forced initrd fallback, debug prints.
 - Binary patches after relink: `stm_pad_claim` ret0, `init_jffs2_fs` ret0, `stm_afm_nand_init` ret0.
+
+## Userspace signal/console status
+- Minimal SH4 nostdlib loop (`bra .; nop`) executes in user mode (trace: SPC/PC around `0x00400074`, SSR user mode) but init is later killed (`Attempted to kill init!`) with no console output.
+- Likely causes to debug next: QEMU SH4 user-mode/TLB/signal delivery issue, or missing console causing invisible signal diagnostics.
+- Fastest next debug: QEMU gdbstub (`-s -S`) + `qemu-system-sh4` trace around user->kernel transition; also improve `stm-asc`/UART QEMU stub for real ttyAS0.
