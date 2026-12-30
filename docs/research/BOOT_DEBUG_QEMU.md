@@ -204,3 +204,14 @@ Conclusion: boot path is viable in QEMU; next proper fix is a minimal STx7105 cl
 - Minimal static SH4 ELF `/init` (no busybox, no script) triggers same crash: `kernel_execve+0x6` / `init_post+0xec` / `Attempted to kill init!`.
 - Therefore blocker is not busybox/script format; it is in kernel+QEMU ST40 exec/syscall/exception path.
 - QEMU `-d int` shows trapa (syscall) then no logged follow-up exception before kernel oops reports `exception 0000`; likely ST40/QEMU exception/CPU-state bug (or missing ST40 behavior) exposed by execve return path.
+
+## Major breakthrough: userspace executes (same session)
+- Root cause of `kernel_execve` crash: local `sti7105.ccn` MMIO stub at `0xff000000` overrode SH4 core regs and returned 0 for `EXPEVT/TRA/INTEVT/...`.
+- Fix (local qemu-bench): CCN stub proxies core regs from `CPUSH4State` and only hardcodes PVR/PRR/CVR IDs.
+- After fix: minimal static SH4 ELF init executes in userspace (QEMU trace shows user PC `0x00400074`, SSR user mode). `execve` path works.
+- Remaining userspace blockers: console/ttyAS probe in QEMU (kernel warns `unable to open an initial console`), init process exits/killed in current initramfs setup; needs proper ST ASC driver-compatible UART model and a stable busybox init flow.
+
+## QEMU bring-up hacks still active (local)
+- ST40-300 CPU bring-up (`synco/icbi/prefi` behavior workarounds), CCN/LMI/EMI/clockgen stubs.
+- VIP19x3 kernel hacks: PMB skip, clock table bypass/null-safe clk, calibrate_delay fallback, forced initrd fallback, debug prints.
+- Binary patches after relink: `stm_pad_claim` ret0, `init_jffs2_fs` ret0, `stm_afm_nand_init` ret0.

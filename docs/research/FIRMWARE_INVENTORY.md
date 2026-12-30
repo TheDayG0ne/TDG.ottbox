@@ -40,3 +40,11 @@
 - URL: `http://fwrt.skycamproject.ru/RT/firmware/`
 - Relevant folder: `vip19x3/` (contains multiple `firmware_vip19x3_*.bin` images, incl. 5.x and 7.x series)
 - Also present: `ps7105/`, `sml7105/` (other STx7105-based targets)
+
+## STi7105 / STLinux references (from forum message)
+- STLinux 2.4 ISO (STi71xx): `http://download.stlinux.com/pub/stlinux/2.4/iso/`
+- Forum: `http://dvbdataex.sat-f...` (STLinux 2.4 install help for STi71xx)
+- Forum: `http://electronix.ru/f...showtopic=121128` (ST kernel build notes)
+- Elecard STB830 (STi7105): `http://www.elecard.com/products/professional-devices/stb-830.html`
+- Elecard STB830 SDK source (very relevant): `https://github.com/ElecardSTB/sdk830`
+- Elecard apps: `https://github.com/ElecardSTB/elecard-apps`
