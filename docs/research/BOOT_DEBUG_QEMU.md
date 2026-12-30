@@ -174,3 +174,9 @@ Conclusion: boot path is viable in QEMU; next proper fix is a minimal STx7105 cl
 - Tried removing clock-table skip and seeding STx7105 CKGA PLL0/PLL1 with non-zero pdiv/ndiv/mdiv values in QEMU stub.
 - Boot regressed to early `clk_register` divide crash (`clk_register_table/plat_clk_init`) because STx7105 clock driver expects consistent PLL/source/divider register semantics, not just non-zero fields.
 - For now, the only stable bring-up path to init stage is the local clock-bypass hack + null/ERR-safe clk API.
+
+## Fake-clock table attempt
+
+- Tried replacing full clock-table skip with fake 100MHz clocks (generic ops/rate in `clk_register_table`).
+- Still crashed early in clock registration path; STx7105 clock driver expects real parent/topology/rates derived from CKGA/CKGB.
+- Stable milestone remains: bypassed clocks -> reaches init (pid 1), then clock-dependent failures.
