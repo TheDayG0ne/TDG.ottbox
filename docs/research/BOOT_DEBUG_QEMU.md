@@ -199,3 +199,8 @@ Conclusion: boot path is viable in QEMU; next proper fix is a minimal STx7105 cl
 ### Local hack set still required (do not treat as upstream)
 - Kernel: `pmb_init` skip, `clk_register_table` bypass, null/ERR-safe clk API, calibrate_delay fallback, hardcoded initrd fallback (QEMU bring-up).
 - Binary patches after relink: `stm_pad_claim` -> return NULL, `init_jffs2_fs` -> return 0, `stm_afm_nand_init` -> return 0.
+
+## Execve blocker (same session)
+- Minimal static SH4 ELF `/init` (no busybox, no script) triggers same crash: `kernel_execve+0x6` / `init_post+0xec` / `Attempted to kill init!`.
+- Therefore blocker is not busybox/script format; it is in kernel+QEMU ST40 exec/syscall/exception path.
+- QEMU `-d int` shows trapa (syscall) then no logged follow-up exception before kernel oops reports `exception 0000`; likely ST40/QEMU exception/CPU-state bug (or missing ST40 behavior) exposed by execve return path.
