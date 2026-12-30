@@ -35,3 +35,8 @@
 - STLinux reference (7105/PDK7105, полезно для сравнения): https://github.com/suzuke/kernel-pdk7105 , NextVOD/STLinux notes.
 
 Локальная загрузка (в процессе): `/home/thedayg0ne/vip1003g_work/downloads/kreatv-kit-ossk_4.6_to_4.9_st40.tgz`.
+
+## RT firmware mirror (found by user)
+- URL: `http://fwrt.skycamproject.ru/RT/firmware/`
+- Relevant folder: `vip19x3/` (contains multiple `firmware_vip19x3_*.bin` images, incl. 5.x and 7.x series)
+- Also present: `ps7105/`, `sml7105/` (other STx7105-based targets)

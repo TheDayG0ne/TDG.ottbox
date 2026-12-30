@@ -180,3 +180,22 @@ Conclusion: boot path is viable in QEMU; next proper fix is a minimal STx7105 cl
 - Tried replacing full clock-table skip with fake 100MHz clocks (generic ops/rate in `clk_register_table`).
 - Still crashed early in clock registration path; STx7105 clock driver expects real parent/topology/rates derived from CKGA/CKGB.
 - Stable milestone remains: bypassed clocks -> reaches init (pid 1), then clock-dependent failures.
+
+## 2026-12-30 follow-up (session)
+
+### QEMU/local fixes that matter
+- `sti7105` clockgen A now seeded with locked/sane PLL0/1 (`0x80001001`, `0x80011001`) and power cfg (still not enough for full clock driver).
+- Added RAM alias at `0x40000000` in local qemu-bench `vip1003g` machine (`__MEMORY_START` for this kernel is `0x40000000`).
+- Moved initrd load offset in local qemu-bench to `0x02000000` (32MB) to avoid low-memory overwrite.
+- Fixed LE boot-param writes in local qemu-bench (removed accidental BE `cpu_to_be32`).
+
+### Kernel/initramfs bring-up findings
+- Real VIP19x3 OSSK 2.6.32.59 reaches init stage (`pid 1`) with local clock bypass hacks.
+- Initramfs was previously failing with `Initramfs unpacking failed: junk in compressed archive` because the cpio.gz was a multi-member gzip.
+- Repacked initramfs as single-gzip cpio (`src/initramfs.cpio.gz`).
+- With correct initrd mapping+size, kernel sees gzip magic (`1f 8b 08 00`) at `initrd_start=0x82000000` and unpacks initramfs (`Overmounted tmpfs`, `Freeing initrd memory`).
+- Current blocker after successful unpack: kernel oops in `kernel_execve+0x6` / `init_post` when attempting to exec userspace init (`Attempted to kill init!`). Needs QEMU ST40/userspace/MMU/syscall-path debug.
+
+### Local hack set still required (do not treat as upstream)
+- Kernel: `pmb_init` skip, `clk_register_table` bypass, null/ERR-safe clk API, calibrate_delay fallback, hardcoded initrd fallback (QEMU bring-up).
+- Binary patches after relink: `stm_pad_claim` -> return NULL, `init_jffs2_fs` -> return 0, `stm_afm_nand_init` -> return 0.
