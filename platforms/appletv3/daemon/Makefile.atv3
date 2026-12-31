@@ -1,0 +1,25 @@
+# Build tdg-ottboxd for jailbroken Apple TV 3 / iOS 6.1 (armv7).
+# Usage:
+#   make -f Makefile.atv3 IOS_SDK=... IOS_CC=... IOS_LD=...
+
+IOS_CC ?= clang
+IOS_SDK ?= $(THEOS)/sdks/iPhoneOS9.3.sdk
+IOS_MIN ?= 6.1
+IOS_ARCH ?= armv7
+LDID ?= ldid
+OUT ?= tdg-ottboxd_armv7
+
+CFLAGS = -target $(IOS_ARCH)-apple-ios$(IOS_MIN) -isysroot $(IOS_SDK) \
+         -O2 -Wall -Wextra -std=c11 -miphoneos-version-min=$(IOS_MIN)
+LDFLAGS = -Wl,-platform_version,ios,$(IOS_MIN),9.3 -Wl,-arch,$(IOS_ARCH)
+
+all: $(OUT)
+
+$(OUT): main.c
+	$(IOS_CC) $(CFLAGS) $(LDFLAGS) -o $@ $<
+	$(LDID) -S $@
+
+clean:
+	rm -f $(OUT)
+
+.PHONY: all clean

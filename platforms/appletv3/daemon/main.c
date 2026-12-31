@@ -58,9 +58,17 @@ static const char *env_or(const char *name, const char *def) {
     return (v && *v) ? v : def;
 }
 
+static int path_is_dir(const char *p) { struct stat st; return stat(p,&st)==0 && S_ISDIR(st.st_mode); }
+
 static void init_paths(void) {
-    set_str(g_state_path, sizeof(g_state_path), env_or("TDG_STATE_PATH", g_state_path));
-    set_str(g_log_path, sizeof(g_log_path), env_or("TDG_LOG_PATH", g_log_path));
+    const char *wr = getenv("TDG_WEBROOT");
+    if (wr && *wr) set_str(g_webroot, sizeof(g_webroot), wr);
+    else if (path_is_dir("/usr/local/share/tdg-ottbox/webui")) set_str(g_webroot, sizeof(g_webroot), "/usr/local/share/tdg-ottbox/webui");
+    else if (path_is_dir("/var/mobile/TDG.ottbox/webui")) set_str(g_webroot, sizeof(g_webroot), "/var/mobile/TDG.ottbox/webui");
+    else if (path_is_dir("./webui")) set_str(g_webroot, sizeof(g_webroot), "./webui");
+    set_str(g_state_path, sizeof(g_state_path), env_or("TDG_STATE_PATH", "/var/mobile/Library/TDG.ottbox/state.json"));
+    if (!path_is_dir("/var/mobile/Library")) set_str(g_state_path, sizeof(g_state_path), env_or("TDG_STATE_PATH", "/tmp/tdg-ottbox-state.json"));
+    set_str(g_log_path, sizeof(g_log_path), env_or("TDG_LOG_PATH", "/tmp/tdg-ottbox.log"));
 }
 
 static const char *guess_type(const char *path) {

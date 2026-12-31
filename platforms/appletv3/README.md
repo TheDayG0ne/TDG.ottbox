@@ -31,20 +31,26 @@ Apple TV 3 (jailbroken, iOS 6.1.x)
 - **Player** — воспроизведение URL потока.
 - **Kiosk** — циклический показ URL видео/стрима/папки с изображениями + виджеты.
 
-## Сборка (скелет)
+## Сборка
 
-Требования (на macOS/Linux с toolchain): `clang`/Theos для ATV3 target, `ldid`, `dpkg-deb`.
-
+### Локальная проверка (хост)
 ```sh
-# daemon (локальная проверка на хосте)
 make -C platforms/appletv3/daemon host
-# запуск локально: ./platforms/appletv3/daemon/tdg-ottboxd 8080 ./webui
+./platforms/appletv3/daemon/tdg-ottboxd 8080 ./webui
+```
 
-# onscreen (Theos, на машине с AppleTV SDK/Theos)
-make -C platforms/appletv3/onscreen
+### Сборка/установка прямо на Apple TV 3 (рекомендуется)
+На jailbroken ATV3 должен быть SSH и C toolchain (`cc/clang/gcc` из пакетов jailbreak).
+```sh
+ATV3_HOST=root@apple-tv.local ./platforms/appletv3/scripts/build-on-device.sh
+```
+Скрипт копирует исходники/`webui`, собирает `tdg-ottboxd` на устройстве, устанавливает файлы и перезапускает launchd-сервис.
 
-# пакет (скелет)
-./platforms/appletv3/scripts/package-deb.sh
+### Кросс-компиляция (toolchain)
+```sh
+./platforms/appletv3/toolchain-setup.sh ./toolchains
+# затем собрать daemon с armv7 Mach-O linker (ld64/cctools) + ldid:
+# make -C platforms/appletv3/daemon -f Makefile.atv3 IOS_SDK=... IOS_CC=... IOS_LD=...
 ```
 
 ## HTTP API (реальные функции)
