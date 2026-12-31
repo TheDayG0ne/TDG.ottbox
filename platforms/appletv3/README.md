@@ -1,0 +1,63 @@
+# TDG.ottbox — Apple TV 3 (jailbroken) skeleton
+
+Каркас для запуска **TDG.ottbox** на **jailbroken Apple TV 3** (AppleTV3,1 / AppleTV3,2, iOS 6.1.x, ARMv7).
+
+> Статус: **skeleton / bring-up scaffold**. Не требует реального ATV3 для разработки UI/логики; сборка/установка на устройстве выполняются отдельно (Theos/clang + dpkg).
+
+## Что здесь
+
+- `daemon/` — нативный сервис (`tdg-ottboxd`): отдаёт общий web UI (статика), даёт HTTP API (`/api/status`, `/api/mode` (GET/POST), `/api/reboot`, совместимость с `/cgi-bin/status`, `/cgi-bin/reboot`), хранит состояние. Это точка интеграции с плеером/системой ATV3.
+- `onscreen/` — каркас экранного приложения (BackRow/Fring frappliance-style) для ATV3: показывает статус TDG.ottbox, режимы (TV/Player/Kiosk), настройки и About.
+- `launchd/` — launchd plist для автозапуска демона на jailbroken ATV3.
+- `scripts/package-deb.sh` — сборка `.deb` пакета (скелет).
+- `shared/` — связь с общим web UI проекта (`../../webui`).
+
+## Архитектура (целевой вариант)
+
+```text
+Apple TV 3 (jailbroken, iOS 6.1.x)
+  ├─ launchd: ru.tdg.ottbox.daemon
+  │   └─ tdg-ottboxd
+  │       ├─ HTTP :8080  -> web UI (shared ../../webui)
+  │       ├─ /api/*      -> status/mode/settings/player actions
+  │       └─ state file  -> /var/mobile/Library/TDG.ottbox/state.json
+  └─ BackRow app/frappliance (on-screen)
+      └─ читает/меняет состояние через local API / IPC
+```
+
+## Режимы (общие с проектом)
+
+- **TV** — плейлисты `.m3u`, переключение каналов.
+- **Player** — воспроизведение URL потока.
+- **Kiosk** — циклический показ URL видео/стрима/папки с изображениями + виджеты.
+
+## Сборка (скелет)
+
+Требования (на macOS/Linux с toolchain): `clang`/Theos для ATV3 target, `ldid`, `dpkg-deb`.
+
+```sh
+# daemon (локальная проверка на хосте)
+make -C platforms/appletv3/daemon host
+# запуск локально: ./platforms/appletv3/daemon/tdg-ottboxd 8080 ./webui
+
+# onscreen (Theos, на машине с AppleTV SDK/Theos)
+make -C platforms/appletv3/onscreen
+
+# пакет (скелет)
+./platforms/appletv3/scripts/package-deb.sh
+```
+
+## Установка на jailbroken ATV3 (вручную)
+
+1. Скопировать `tdg-ottboxd` в `/usr/local/bin/`.
+2. Скопировать `webui/` в `/usr/local/share/tdg-ottbox/webui/`.
+3. Установить plist в `/Library/LaunchDaemons/ru.tdg.ottbox.daemon.plist`.
+4. `launchctl load -w /Library/LaunchDaemons/ru.tdg.ottbox.daemon.plist`.
+5. Открыть `http://<apple-tv-ip>:8080/`.
+
+## Ограничения / TODO
+
+- Экранное приложение сейчас skeleton: реальные BackRow/AppleTV private headers зависят от ATV3 6.1 SDK/Theos setup.
+- Воспроизведение/переключение каналов на ATV3 нужно привязать к доступному плееру (MPMoviePlayer/AVPlayer/private API) в отдельной реализации.
+- Управление пультом/фокусом и 60fps анимации — в on-screen UI слое.
+- Reboot/network/system actions требуют root и платформенной интеграции на ATV3.

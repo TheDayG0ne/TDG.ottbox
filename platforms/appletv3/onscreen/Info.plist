@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>ru.tdg.ottbox.appletv3</string>
+	<key>CFBundleName</key>
+	<string>TDG.ottbox</string>
+	<key>CFBundleDisplayName</key>
+	<string>TDG.ottbox</string>
+	<key>CFBundleVersion</key>
+	<string>0.1.0</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>MinimumOSVersion</key>
+	<string>6.1</string>
+	<key>FRAppliancePreferedOrderValue</key>
+	<integer>1</integer>
+</dict>
+</plist>
