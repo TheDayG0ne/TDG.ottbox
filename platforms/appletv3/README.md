@@ -6,7 +6,7 @@
 
 ## Что здесь
 
-- `daemon/` — нативный сервис (`tdg-ottboxd`): отдаёт общий web UI (статика), даёт HTTP API (`/api/status`, `/api/mode` (GET/POST), `/api/reboot`, совместимость с `/cgi-bin/status`, `/cgi-bin/reboot`), хранит состояние. Это точка интеграции с плеером/системой ATV3.
+- `daemon/` — нативный сервис (`tdg-ottboxd`): отдаёт общий web UI (статика), даёт HTTP API и хранит состояние в JSON-файле. Это точка интеграции с плеером/системой ATV3.
 - `onscreen/` — каркас экранного приложения (BackRow/Fring frappliance-style) для ATV3: показывает статус TDG.ottbox, режимы (TV/Player/Kiosk), настройки и About.
 - `launchd/` — launchd plist для автозапуска демона на jailbroken ATV3.
 - `scripts/package-deb.sh` — сборка `.deb` пакета (скелет).
@@ -46,6 +46,21 @@ make -C platforms/appletv3/onscreen
 # пакет (скелет)
 ./platforms/appletv3/scripts/package-deb.sh
 ```
+
+## HTTP API (реальные функции)
+
+- `GET /api/status` — полный статус/состояние (JSON, сохраняется на диск)
+- `GET|POST /api/mode` — переключение режима `tv|player|kiosk`
+- `GET|POST /api/settings` — настройки (`dhcp`, `ip`, `brightness`, `animations`)
+- `POST /api/player/play` — `{ "url": "..." }` запуск потока
+- `POST /api/player/stop` — стоп плеера
+- `POST /api/kiosk/start` — `{ "url": "...", "type": "stream|video|images" }`
+- `POST /api/kiosk/stop` — стоп kiosk
+- `GET|POST /api/tv/playlist` — URL `.m3u` плейлиста
+- `GET /api/log` — лог демона
+- `POST /api/reboot` (и `/cgi-bin/reboot`) — выполняет команду перезагрузки (`TDG_REBOOT_CMD`, по умолчанию `reboot`)
+
+Переменные окружения: `TDG_STATE_PATH`, `TDG_LOG_PATH`, `TDG_REBOOT_CMD`.
 
 ## Установка на jailbroken ATV3 (вручную)
 
