@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>TDG.ottbox · Панель управления</title>
-  <meta name="description" content="TDG.ottbox — панель управления для VIP1003G, x86 и Raspberry Pi.">
+  <meta name="description" content="TDG.ottbox — панель управления для STB и EOL-приставок (VIP1003G, x86, Raspberry Pi, Apple TV 3 и др.).">
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -116,8 +116,8 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg>
                   </span>
                 </div>
-                <div class="stat-value">Motorola <span class="accent">VIP1003G</span></div>
-                <div class="stat-note">IPTV-приставка · KreaTV</div>
+                <div class="stat-value"><span class="accent">STB</span> / EOL box</div>
+                <div class="stat-note">IPTV/STB приставка · TDG.ottbox</div>
               </article>
 
               <article class="stat-card reveal">
@@ -298,7 +298,7 @@
 
                   <div class="field">
                     <label class="label" for="netHost">Имя хоста</label>
-                    <input class="input" id="netHost" type="text" value="vip1003g" placeholder="vip1003g">
+                    <input class="input" id="netHost" type="text" value="tdg-ottbox" placeholder="tdg-ottbox">
                     <p class="field-hint">Имя устройства в локальной сети.</p>
                   </div>
 
@@ -569,7 +569,7 @@
                   <div class="kv"><span class="kv-key">Текущая версия</span><span class="kv-val mono">0.1.0-dev</span></div>
                   <div class="kv"><span class="kv-key">Сборка</span><span class="kv-val mono">2026-04-10 · main</span></div>
                   <div class="kv"><span class="kv-key">Ядро</span><span class="kv-val mono">Linux 2.6.x (MIPS)</span></div>
-                  <div class="kv"><span class="kv-key">Загрузчик</span><span class="kv-val mono">CFE / KreaTV</span></div>
+                  <div class="kv"><span class="kv-key">Загрузчик</span><span class="kv-val mono">U-Boot / CFE / vendor</span></div>
                 </div>
                 <div class="divider"></div>
                 <form class="form" id="updateForm">
@@ -683,7 +683,7 @@
 
               <div class="log-box log-box-tall" id="sysLog">
                 <div class="log-line" data-level="info"><span class="log-time">12:40:58</span><span class="log-level info">INFO</span><span class="log-msg">kernel: загрузка завершена (MIPS 34Kc)</span></div>
-                <div class="log-line" data-level="info"><span class="log-time">12:41:00</span><span class="log-level info">INFO</span><span class="log-msg">init: запуск сервисов прошивки VIP1003G</span></div>
+                <div class="log-line" data-level="info"><span class="log-time">12:41:00</span><span class="log-level info">INFO</span><span class="log-msg">init: запуск сервисов TDG.ottbox</span></div>
                 <div class="log-line" data-level="info"><span class="log-time">12:41:03</span><span class="log-level info">INFO</span><span class="log-msg">net: eth0 link up, 100Mbps full duplex</span></div>
                 <div class="log-line" data-level="ok"><span class="log-time">12:41:03</span><span class="log-level ok">OK</span><span class="log-msg">net: DHCP lease получен — 192.168.1.50</span></div>
                 <div class="log-line" data-level="warn"><span class="log-time">12:44:22</span><span class="log-level warn">WARN</span><span class="log-msg">player: кратковременная задержка сети, буферизация 120 мс</span></div>
@@ -697,7 +697,7 @@
                 <div class="panel-head">
                   <div>
                     <p class="kicker">Устройство</p>
-                    <h2 class="panel-title">Motorola <span class="accent">VIP1003G</span></h2>
+                    <h2 class="panel-title">TDG.<span class="accent">ottbox</span></h2>
                   </div>
                 </div>
                 <div class="about-hero">
@@ -709,10 +709,10 @@
                     </div>
                   </div>
                   <div class="about-hero-text">
-                    <p class="about-lead"><strong style="color:#f3ecfb">TDG.ottbox</strong> — кастомная прошивка для Motorola VIP1003G (и не только): IPTV, веб-панель и экранный интерфейс. Таргеты: SH4/VIP1003G, x86/x86_64, Raspberry Pi ARM32/ARM64.</p>
+                    <p class="about-lead"><strong style="color:#f3ecfb">TDG.ottbox</strong> — кастомная прошивка для STB-приставок (особенно EOL, где поддержка производителя/провайдера завершена): IPTV, веб-панель и экранный интерфейс. Цели: STB (в т.ч. VIP1003G/STi7105), x86/x86_64, Raspberry Pi ARM32/ARM64, Apple TV 3.</p>
                     <div class="about-signature">
                       <span class="about-signature-name"><span class="brand-prompt" aria-hidden="true">&gt;_</span>TheDayG0ne</span>
-                      <span class="about-signature-sub">TDG.ottbox / VIP1003G</span>
+                      <span class="about-signature-sub">TDG.ottbox / multi-STB</span>
                     </div>
                     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
                       <a class="button small ghost" href="https://thedayg0ne.ru" target="_blank" rel="noopener noreferrer">
@@ -745,8 +745,8 @@
                 <div class="divider"></div>
 
                 <div class="kv-list">
-                  <div class="kv"><span class="kv-key">Модель</span><span class="kv-val">Motorola VIP1003G</span></div>
-                  <div class="kv"><span class="kv-key">Платформа</span><span class="kv-val">KreaTV (MIPS)</span></div>
+                  <div class="kv"><span class="kv-key">Таргеты</span><span class="kv-val">STB / x86 / ARM / Apple TV 3</span></div>
+                  <div class="kv"><span class="kv-key">Фокус</span><span class="kv-val">EOL STB-приставки</span></div>
                   <div class="kv"><span class="kv-key">Прошивка</span><span class="kv-val mono">0.1.0-dev</span></div>
                   <div class="kv"><span class="kv-key">Интерфейс</span><span class="kv-val">Web UI (локальный)</span></div>
                 </div>

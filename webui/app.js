@@ -1,5 +1,5 @@
 /**
- * VIP1003G firmware web UI
+ * TDG.ottbox web UI
  * Vanilla JS: navigation, animated section switching, mock interactions.
  */
 (() => {
@@ -27,7 +27,7 @@
     kiosk: { type: 'stream', url: '', interval: 10, widgets: true, running: false }
   };
 
-  const STORAGE_KEY = 'vip1003g.config';
+  const STORAGE_KEY = 'tdg.ottbox.config';
   function saveConfig() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -518,7 +518,7 @@
     mask: '255.255.255.0',
     gw: '192.168.1.1',
     dns: '8.8.8.8',
-    host: 'vip1003g'
+    host: 'tdg-ottbox'
   };
 
   function syncNetMode() {
@@ -782,7 +782,7 @@
   function renderScreenState() {
     // Persist a small state object the on-screen UI can read (same origin).
     try {
-      localStorage.setItem('vip1003g.screen', JSON.stringify({
+      localStorage.setItem('tdg.ottbox.screen', JSON.stringify({
         mode: state.mode,
         playing: state.playing,
         url: state.currentUrl,

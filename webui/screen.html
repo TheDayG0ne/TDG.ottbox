@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>VIP1003G · Экран</title>
+  <title>TDG.ottbox · Экран</title>
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,7 +184,7 @@
         </div>
         <div class="widget">
           <div class="widget-label">Адрес панели</div>
-          <div class="widget-value" style="font-size:18px" id="uiAddr">http://vip1003g.local/</div>
+          <div class="widget-value" style="font-size:18px" id="uiAddr">http://tdg-ottbox.local/</div>
           <div class="widget-sub">Настройки, режимы и управление</div>
         </div>
         <div class="widget">
@@ -200,7 +200,7 @@
       <div class="footer-right">
         <span><span class="hint-key">MENU</span> меню</span>
         <span><span class="hint-key">OK</span> выбрать</span>
-        <span id="footerHost">vip1003g.local</span>
+        <span id="footerHost">tdg-ottbox.local</span>
       </div>
     </footer>
   </div>
@@ -254,7 +254,7 @@
             <div class="field"><label class="label" for="netGw">Шлюз</label><input class="input" id="netGw" type="text" value="192.168.1.1"></div>
             <div class="field"><label class="label" for="netDns">DNS</label><input class="input" id="netDns" type="text" value="8.8.8.8"></div>
           </div>
-          <div class="field"><label class="label" for="netHost">Имя хоста</label><input class="input" id="netHost" type="text" value="vip1003g"></div>
+          <div class="field"><label class="label" for="netHost">Имя хоста</label><input class="input" id="netHost" type="text" value="tdg-ottbox"></div>
           <div class="actions">
             <button type="submit" class="btn primary">Сохранить</button>
             <button type="button" class="btn" id="netReset">Сбросить</button>
@@ -312,10 +312,10 @@
           <div>
             <div class="about-name">TDG.ottbox</div>
             <div class="about-nick">&gt;_ TheDayG0ne</div>
-            <div class="about-desc">Кастомная прошивка для Motorola VIP1003G (и не только): IPTV, веб-панель и экранный интерфейс. Таргеты: SH4/VIP1003G, x86/x86_64, Raspberry Pi ARM32/ARM64.</div>
+            <div class="about-desc">Кастомная прошивка для STB-приставок (особенно EOL): IPTV, веб-панель и экранный интерфейс. Таргеты: STB (в т.ч. VIP1003G/STi7105), x86/x86_64, Raspberry Pi ARM32/ARM64, Apple TV 3.</div>
           </div>
         </div>
-        <div class="kv"><span class="kv-k">Устройство</span><span class="kv-v">Motorola VIP1003G</span></div>
+        <div class="kv"><span class="kv-k">Платформа</span><span class="kv-v">Multi-STB / EOL</span></div>
         <div class="kv"><span class="kv-k">Платформа</span><span class="kv-v">STi7105 / SH4</span></div>
         <div class="kv"><span class="kv-k">Версия</span><span class="kv-v">0.1.0</span></div>
         <div class="qr-wrap">
@@ -354,12 +354,12 @@
       const $ = (id) => document.getElementById(id);
       const pad = (n) => String(n).padStart(2, '0');
       const screen = $('screen');
-      const CFG_KEY = 'vip1003g.config';
-      const SCREEN_KEY = 'vip1003g.screen';
-      const SETTINGS_KEY = 'vip1003g.settings';
+      const CFG_KEY = 'tdg.ottbox.config';
+      const SCREEN_KEY = 'tdg.ottbox.screen';
+      const SETTINGS_KEY = 'tdg.ottbox.settings';
 
       const defaults = {
-        net: { mode:'dhcp', ip:'192.168.1.50', mask:'255.255.255.0', gw:'192.168.1.1', dns:'8.8.8.8', host:'vip1003g' },
+        net: { mode:'dhcp', ip:'192.168.1.50', mask:'255.255.255.0', gw:'192.168.1.1', dns:'8.8.8.8', host:'tdg-ottbox' },
         screen: { res:'1080p', mode:'player', widgets:true }
       };
 
@@ -396,7 +396,7 @@
       function setNetwork() {
         const s = getSettings();
         const ip = effectiveIp();
-        const hostName = s.net.host || 'vip1003g';
+        const hostName = s.net.host || 'tdg-ottbox';
         const url = 'http://' + ip + '/';
         $('ipValue').textContent = ip;
         $('uiAddr').textContent = url;
@@ -512,7 +512,7 @@
           if (el) el.classList.toggle('active', s === name);
         });
         $('menuTitle').textContent = name === 'root' ? 'Меню' : name === 'network' ? 'Сеть' : name === 'screen' ? 'Экран' : name === 'reboot' ? 'Перезагрузка' : 'Об устройстве';
-        $('menuSub').textContent = name === 'root' ? 'Настройки и информация о приставке' : name === 'network' ? 'Параметры сетевого подключения' : name === 'screen' ? 'Параметры отображения' : name === 'reboot' ? 'Требуется подтверждение' : 'TDG.ottbox для Motorola VIP1003G';
+        $('menuSub').textContent = name === 'root' ? 'Настройки и информация об устройстве' : name === 'network' ? 'Параметры сетевого подключения' : name === 'screen' ? 'Параметры отображения' : name === 'reboot' ? 'Требуется подтверждение' : 'TDG.ottbox для STB и EOL-приставок';
         if (name === 'network') loadNetForm();
         if (name === 'screen') loadScreenForm();
         focusIndex = 0;
@@ -546,7 +546,7 @@
         $('netMask').value = s.net.mask || '';
         $('netGw').value = s.net.gw || '';
         $('netDns').value = s.net.dns || '';
-        $('netHost').value = s.net.host || 'vip1003g';
+        $('netHost').value = s.net.host || 'tdg-ottbox';
         syncNetMode();
       }
       function syncNetMode() {
