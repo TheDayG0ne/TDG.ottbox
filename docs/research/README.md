@@ -1,8 +1,8 @@
 # Research / firmware notes
 
-Исходные дампы (локально, не в git): `/home/thedayg0ne/vip1003g_work/firmware_dumps/`
+Исходные дампы (локально, не в git): `<workdir>/firmware_dumps/`
 
-Разбор (локально): `/home/thedayg0ne/vip1003g_work/firmware_analysis/`
+Разбор (локально): `<workdir>/firmware_analysis/`
 
 ## Файлы
 

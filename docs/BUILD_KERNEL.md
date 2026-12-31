@@ -31,7 +31,7 @@ Config confirms: `CONFIG_BLK_DEV_INITRD=y`, `CONFIG_SERIAL_ST_ASC=y`, `CONFIG_SE
 
 ## Exact build commands
 
-All commands run from `/home/thedayg0ne/vip1003g_work` (no `/tmp` used).
+All commands run from `<home>/vip1003g_work` (no `/tmp` used).
 
 ```sh
 # 0) Prepare build dir (copy source; keep original clean)
@@ -40,12 +40,12 @@ cp -a src/kernel/opt/STM/STLinux-2.3/devkit/sources/kernel/linux-sh4-2.6.23.17_s
       src/kernel-build/linux-sh4
 
 # 1) Environment
-export PATH=/home/thedayg0ne/vip1003g_work/sdk/toolchain/st40/2.1.2.1/bin:$PATH
-export LD_LIBRARY_PATH=/home/thedayg0ne/vip1003g_work/tmp/zlib_extract/usr/lib/i386-linux-gnu:${LD_LIBRARY_PATH:-}
+export PATH=<workdir>/sdk/toolchain/st40/2.1.2.1/bin:$PATH
+export LD_LIBRARY_PATH=<workdir>/tmp/zlib_extract/usr/lib/i386-linux-gnu:${LD_LIBRARY_PATH:-}
 
 # 2) Config
 cd src/kernel-build/linux-sh4
-cp /home/thedayg0ne/vip1003g_work/sdk/kreatv-kit-oss_4.2_st40/base/3pp/linux-st710x/kernel-vip19x3.config .config
+cp <workdir>/sdk/kreatv-kit-oss_4.2_st40/base/3pp/linux-st710x/kernel-vip19x3.config .config
 
 # 3) Compatibility fixes required for host make 4.4.1 + gcc 14.2 (target compiler unchanged)
 #    3a. GNU make 4.x rejects mixed implicit/normal rules in 2.6.23 Makefile.
@@ -105,7 +105,7 @@ The `vip1003g` QEMU machine (`hw/sh4/sti7105.c`) loads kernels as: uImage, then 
 Use the **ELF `vmlinux`** (QEMU will use the ELF entry point `0x80601000` / P2 alias):
 
 ```sh
-cd /home/thedayg0ne/vip1003g_work
+cd <home>/vip1003g_work
 
 ./qemu/qemu-bench/qemu-src/build/qemu-system-sh4 -M vip1003g -nographic \
   -kernel src/kernel-out/vmlinux \

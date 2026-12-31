@@ -52,18 +52,18 @@ Current stubs/placeholders:
 ./scripts/run-qemu-vip1003g.sh --console
 
 # trace
-timeout 2 /home/thedayg0ne/vip1003g_work/qemu/qemu-bench/qemu-src/build/qemu-system-sh4 \
+timeout 2 <workdir>/qemu/qemu-bench/qemu-src/build/qemu-system-sh4 \
   -M vip1003g -nographic -monitor none -serial none \
-  -d in_asm,guest_errors,unimp -D /home/thedayg0ne/vip1003g_work/tmp/boot-trace.log \
-  -kernel /home/thedayg0ne/vip1003g_work/src/kernel-out/vmlinux \
-  -initrd /home/thedayg0ne/vip1003g_work/src/initramfs.cpio.gz \
+  -d in_asm,guest_errors,unimp -D <workdir>/tmp/boot-trace.log \
+  -kernel <workdir>/src/kernel-out/vmlinux \
+  -initrd <workdir>/src/initramfs.cpio.gz \
   -append "console=ttyAS0,115200 earlyprintk loglevel=8 rdinit=/init"
 ```
 
 ## PDK7105 kernel experiment
 
 Built `pdk7105_defconfig` (STx7105 board-aware) from the same STLinux source:
-- output: `/home/thedayg0ne/vip1003g_work/src/kernel-out-pdk7105/vmlinux`
+- output: `<workdir>/src/kernel-out-pdk7105/vmlinux`
 - ELF entry: `0x8c002000` (different virtual/load layout than VIP19x3 kernel)
 
 Build notes (local source was damaged by `mrproper`; restored `scripts/kconfig` from original cpio and regenerated parser with `bison -p zconf` / `flex -Pzconf`):
@@ -91,7 +91,7 @@ Source: `vip19x0.arris` SourceForge OSSK `kreatv-kit-ossk_4.6_to_4.9_st40.tgz` (
 - Config: `kernel-vip19x3.config`.
 
 Local build:
-- Source: `/home/thedayg0ne/vip1003g_work/src/kernel-vip19x3/linux-sh4-2.6.32.59_stm24_0211`
+- Source: `<workdir>/src/kernel-vip19x3/linux-sh4-2.6.32.59_stm24_0211`
 - Applied 100/100 OSSK patches from `series`.
 - Copied missing `linux-common/net/ipv4/igmp_stat.{c,h}` (required by igmp_statistics patch).
 - Host-tool fixes for modern system: `scripts/mod/elflib.c` (gcc), `kernel/timeconst.pl` (perl).
@@ -106,7 +106,7 @@ Implication:
 ## OSSK VIP19x3 kernel bring-up (CPU/CCN findings)
 
 Built `linux-sh4-2.6.32.59_stm24_0211` (VIP19x3 board, 100/100 OSSK patches + linux-common igmp_stat files) with ST40 GCC 4.3.4.
-Local source: `/home/thedayg0ne/vip1003g_work/src/kernel-vip19x3/linux-sh4-2.6.32.59_stm24_0211`.
+Local source: `<workdir>/src/kernel-vip19x3/linux-sh4-2.6.32.59_stm24_0211`.
 Produced ELF: `.../vmlinux` (entry `0x80601000`, same as 2.6.23 build).
 
 Observed on qemu-bench `-M vip1003g` (SH7751R CPU):
@@ -121,7 +121,7 @@ Conclusion:
 
 ## QEMU CPU bring-up attempt (local, uncommitted in qemu-bench)
 
-Local qemu-bench changes (`/home/thedayg0ne/vip1003g_work/qemu/qemu-bench/qemu-src`, not committed):
+Local qemu-bench changes (`<workdir>/qemu/qemu-bench/qemu-src`, not committed):
 - Added `st40-300` SH4 CPU type (`target/sh4/{cpu-qom.h,cpu.h,cpu.c}`) with STx7105 cut 2.0 PVR/PRR/CVR.
 - Allowed `synco/icbi/prefi` for `SH_FEATURE_ST40_300` (`target/sh4/translate.c`).
 - Added temporary CCN RAM stub at `0xff000000` in `hw/sh4/sti7105.c` to provide PVR/PRR/CVR/RAMCR MMIO reads.

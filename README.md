@@ -68,13 +68,17 @@
 - QEMU: ветка/PR в qemu-bench (модель `vip1003g`).
 - Формат прошивки и заметки: `docs/FIRMWARE_FORMAT.md`.
 
+## Apple TV 3 (jailbroken)
+
+Каркас сервиса/приложения для jailbroken Apple TV 3 (AppleTV3,1/3,2): `platforms/appletv3/` (daemon + HTTP API + on-screen skeleton + launchd + packaging).
+
 ## Разработка
 
 - Web UI можно открыть локально:
   ```bash
   cd webui && python3 -m http.server 8080
   ```
-- Не использовать `/tmp` для артефактов сборки в этом проекте; использовать рабочие директории внутри репо/`/home/thedayg0ne/vip1003g_work`.
+- Не хранить в репозитории локальные пути, приватные данные и большие артефакты сборки.
 - Для изменений UI: сохранять бренд `TheDayG0ne` и название `TDG.ottbox`.
 
 ## Статус

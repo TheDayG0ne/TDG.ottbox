@@ -8,9 +8,10 @@ mkdir -p "$OUT"
 rm -rf "$OUT/www"
 cp -r "$ROOT/webui" "$OUT/www"
 
-# 2) Initramfs (from workdir if present)
-if [ -f "/home/thedayg0ne/vip1003g_work/src/initramfs.cpio.gz" ]; then
-  cp "/home/thedayg0ne/vip1003g_work/src/initramfs.cpio.gz" "$OUT/initramfs.cpio.gz"
+# 2) Initramfs (optional; pass INITRAMFS=/path/to/initramfs.cpio.gz)
+INITRAMFS="${INITRAMFS:-}"
+if [ -n "$INITRAMFS" ] && [ -f "$INITRAMFS" ]; then
+  cp "$INITRAMFS" "$OUT/initramfs.cpio.gz"
 fi
 
 # 3) Metadata

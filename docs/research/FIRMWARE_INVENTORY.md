@@ -1,6 +1,6 @@
 # Firmware dump inventory
 
-Локальная папка: `/home/thedayg0ne/vip1003g_work/firmware_dumps/` (не коммитится).
+Локальная папка: `<workdir>/firmware_dumps/` (не коммитится).
 
 | Файл | Размер | Содержимое (быстрый просмотр) |
 |---|---:|---|
@@ -34,7 +34,7 @@
 - `antnks/motorola-vip1003` (bootlog/разбор VIP1003 Telia, machvec `vip19x3`, STx7105, ttyAS0 0xfd031000 irq 122, stmmac 0xfd110000 irq 134, NOR/NAND): https://github.com/antnks/motorola-vip1003
 - STLinux reference (7105/PDK7105, полезно для сравнения): https://github.com/suzuke/kernel-pdk7105 , NextVOD/STLinux notes.
 
-Локальная загрузка (в процессе): `/home/thedayg0ne/vip1003g_work/downloads/kreatv-kit-ossk_4.6_to_4.9_st40.tgz`.
+Локальная загрузка (в процессе): `<workdir>/downloads/kreatv-kit-ossk_4.6_to_4.9_st40.tgz`.
 
 ## RT firmware mirror (found by user)
 - URL: `http://fwrt.skycamproject.ru/RT/firmware/`

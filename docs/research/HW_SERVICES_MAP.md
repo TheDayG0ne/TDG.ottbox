@@ -86,5 +86,5 @@ VIP19x3:
 - NAND: base 0x01000000, EMI bank 1.
 - GPIO (из setup): `VIP19X3_PHY_MODE=stm_gpio(14,3)`, `PHY_RESET=stm_gpio(14,4)`, `ATTINY_CS=stm_gpio(2,4)`, `TUNER_INT=stm_gpio(13,3)`, `MDINT=ILC_EXT_IRQ(6)`.
 
-Локальный путь распаковки: `/home/thedayg0ne/vip1003g_work/src/ossk/base/3pp/linux-st/`.
-Рабочая сборка (эксперимент): `/home/thedayg0ne/vip1003g_work/src/kernel-vip19x3/`.
+Локальный путь распаковки: `<workdir>/src/ossk/base/3pp/linux-st/`.
+Рабочая сборка (эксперимент): `<workdir>/src/kernel-vip19x3/`.
