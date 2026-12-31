@@ -7,7 +7,8 @@
 ## Что здесь
 
 - `daemon/` — нативный сервис (`tdg-ottboxd`): отдаёт общий web UI (статика), даёт HTTP API и хранит состояние в JSON-файле. Это точка интеграции с плеером/системой ATV3.
-- `onscreen/` — каркас экранного приложения (BackRow/Fring frappliance-style) для ATV3: показывает статус TDG.ottbox, режимы (TV/Player/Kiosk), настройки и About.
+- `app/` — полноэкранное приложение Apple TV 3/iOS 6.1 (UIWebView), которое открывает интерфейс TDG.ottbox (`http://127.0.0.1:8080/`) по принципу Kodi (свой отдельный UI).
+- `onscreen/` — каркас BackRow/Fring frappliance-style (альтернативная интеграция в меню ATV3).
 - `launchd/` — launchd plist для автозапуска демона на jailbroken ATV3.
 - `scripts/package-deb.sh` — сборка `.deb` пакета (скелет).
 - `shared/` — связь с общим web UI проекта (`../../webui`).

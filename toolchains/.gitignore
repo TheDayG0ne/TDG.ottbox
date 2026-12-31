@@ -1,0 +1,4 @@
+# Large fetched toolchains/SDKs (download via ./fetch.sh)
+theos/
+sdks-repo/
+tmp/
