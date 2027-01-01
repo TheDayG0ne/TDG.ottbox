@@ -3,8 +3,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="${WORK:-$HOME/vip1003g_work}"
 QEMU="${QEMU:-$WORK/qemu/qemu-bench/qemu-src/build/qemu-system-sh4}"
-KERNEL="${KERNEL:-$WORK/src/kernel-out/vmlinux-patched}"
+KERNEL="${KERNEL:-$WORK/src/kernel-vip19x3/linux-sh4-2.6.32.59_stm24_0211/vmlinux}"
 INITRD="${INITRD:-$WORK/src/initramfs.cpio.gz}"
+APPEND="${APPEND:-console=ttyAS0,115200 earlyprintk loglevel=8 rdinit=/init sh_mv=vip19x3}"
 MODE="${1:---console}"
 
 if [ ! -x "$QEMU" ]; then
@@ -13,7 +14,7 @@ if [ ! -x "$QEMU" ]; then
   exit 1
 fi
 
-ARGS=(-M vip1003g -m 256M -kernel "$KERNEL" -initrd "$INITRD" -append "console=ttyAS0,115200 earlyprintk loglevel=8 rdinit=/init")
+ARGS=(-M vip1003g -m 256M -kernel "$KERNEL" -initrd "$INITRD" -append "$APPEND")
 case "$MODE" in
   --graphics)
     ARGS+=(-serial stdio -display "${DISPLAY_BACKEND:-default}")
