@@ -42,3 +42,10 @@
   smartlabs/sml482-gentoo/
   toolchain/st40/...
 ```
+
+## Отдельные репозитории (сохранённые SDK)
+
+- https://github.com/TheDayG0ne/tdg-sdk-mag-portal — Infomir MAG Software Portal (содержимое SDK/утилит сохранено)
+- https://github.com/TheDayG0ne/tdg-sdk-smartlabs-sml482 — SmartLabs SML-482 (sml482hd + sml482-gentoo)
+- https://github.com/TheDayG0ne/tdg-sdk-hisilicon-histb — HiSTBLinuxV100R005C00SPC060 (манифест/ссылка; полный локальный клон сохранён в workdir)
+- https://github.com/TheDayG0ne/tdg-sdk-hisilicon-hi3798mv100 — glinuz/hi3798mv100 (манифест/ссылка; полный локальный клон сохранён в workdir)
