@@ -1,0 +1,27 @@
+id: generic-x86_64
+vendor: Generic
+model: x86_64 PC/VM
+status: scaffold
+hardware:
+  soc: x86_64
+  cpu: x86_64
+  ram: host-dependent
+  storage: host-dependent
+  video: host-dependent
+  bootloader: BIOS/UEFI
+stock:
+  os: Linux
+tdg_ottbox:
+  status: scaffold
+  modes: [tv, player, kiosk]
+  ui: webui + screen-ui
+  notes: "Используется для отладки UI и сервисов без STB-железа."
+sdk_toolchain:
+  name: Buildroot / host toolchain
+  references: []
+  notes: "См. buildroot-external/board/generic-x86_64/ и docs/BUILDROOT.md"
+bringup:
+  uart: N/A
+  dump: N/A
+  install_method: [image, local-run]
+  root_access: host

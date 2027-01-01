@@ -1,0 +1,27 @@
+id: raspberrypi
+vendor: Raspberry Pi Foundation
+model: Raspberry Pi (generic target)
+status: scaffold
+hardware:
+  soc: Broadcom (model-dependent)
+  cpu: ARM (model-dependent)
+  ram: model-dependent
+  storage: SD card
+  video: HDMI
+  bootloader: Raspberry Pi bootloader
+stock:
+  os: Linux
+tdg_ottbox:
+  status: scaffold
+  modes: [tv, player, kiosk]
+  ui: webui + screen-ui
+  notes: "Buildroot-таргет для ARM отладки вне STB."
+sdk_toolchain:
+  name: Buildroot / ARM toolchain
+  references: []
+  notes: "См. buildroot-external/board/raspberrypi/ и docs/BUILDROOT.md"
+bringup:
+  uart: optional
+  dump: N/A
+  install_method: [sd-image]
+  root_access: host
