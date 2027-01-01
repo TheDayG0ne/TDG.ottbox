@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">TDG.ottbox</string>
+    <string name="tdg_default_url">http://127.0.0.1:8080/</string>
+</resources>

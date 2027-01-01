@@ -77,6 +77,10 @@
 
 Профили/заготовки для приставок Eltex NV (от ранних моделей до NV-511): `platforms/eltex/`.
 
+## Android WebApp (generic)
+
+Общая Android WebView-оболочка для TDG.ottbox UI: `platforms/android-webapp/`.
+
 ## Разработка
 
 - Web UI можно открыть локально:

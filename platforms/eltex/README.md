@@ -24,6 +24,12 @@
 | NV-510 / NV-510-WB | draft | Android 7.1 | 2GB/8GB, 4Kp60, BT (WB) |
 | NV-511 | placeholder | TBD | слот по запросу (требует подтверждения параметров) |
 
+## Android-модели (NV-310/501/510...)
+
+Для Android-приставок можно использовать общий fullscreen WebView-клиент:
+
+- `platforms/android-webapp/` — Android WebView оболочка (открывает TDG.ottbox UI).
+
 ## Общий план портирования TDG.ottbox
 
 1. Идентифицировать SoC/плату/bootloader (`cat /proc/cpuinfo`, UART log, bootloader env).
