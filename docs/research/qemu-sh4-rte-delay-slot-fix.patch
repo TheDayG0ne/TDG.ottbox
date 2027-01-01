@@ -1,0 +1,42 @@
+diff --git a/target/sh4/translate.c b/target/sh4/translate.c
+index b3ae0a3..b706590 100644
+--- a/target/sh4/translate.c
++++ b/target/sh4/translate.c
+@@ -387,6 +387,11 @@ static inline void gen_store_fpr64(DisasContext *ctx, TCGv_i64 t, int reg)
+         goto do_illegal;                      \
+     }
+ 
++#define CHECK_SH4A_OR_ST40 \
++    if (!(ctx->features & (SH_FEATURE_SH4A | SH_FEATURE_ST40_300))) { \
++        goto do_illegal;                      \
++    }
++
+ static void _decode_opc(DisasContext * ctx)
+ {
+     /* This code tries to make movcal emulation sufficiently
+@@ -457,7 +462,7 @@ static void _decode_opc(DisasContext * ctx)
+         tcg_gen_mov_i32(cpu_delayed_pc, cpu_spc);
+         ctx->envflags |= TB_FLAG_DELAY_SLOT_RTE;
+         ctx->delayed_pc = (uint32_t) - 1;
+-        ctx->base.is_jmp = DISAS_STOP;
++        /* Do not stop here: RTE is delayed, so translate the delay slot. */
+         return;
+     case 0x0058: /* sets */
+         tcg_gen_ori_i32(cpu_sr, cpu_sr, (1u << SR_S));
+@@ -1576,13 +1581,13 @@ static void _decode_opc(DisasContext * ctx)
+     case 0x0083: /* pref @Rn */
+         return;
+     case 0x00d3: /* prefi @Rn */
+-        CHECK_SH4A
++        /* bring-up: allow on SH4/ST40 */
+         return;
+     case 0x00e3: /* icbi @Rn */
+-        CHECK_SH4A
++        /* bring-up: allow on SH4/ST40 */
+         return;
+     case 0x00ab: /* synco */
+-        CHECK_SH4A
++        /* bring-up: allow on SH4/ST40 */
+         tcg_gen_mb(TCG_MO_ALL | TCG_BAR_SC);
+         return;
+     case 0x4024: /* rotcl Rn */

@@ -220,3 +220,40 @@ Conclusion: boot path is viable in QEMU; next proper fix is a minimal STx7105 cl
 - Minimal SH4 nostdlib loop (`bra .; nop`) executes in user mode (trace: SPC/PC around `0x00400074`, SSR user mode) but init is later killed (`Attempted to kill init!`) with no console output.
 - Likely causes to debug next: QEMU SH4 user-mode/TLB/signal delivery issue, or missing console causing invisible signal diagnostics.
 - Fastest next debug: QEMU gdbstub (`-s -S`) + `qemu-system-sh4` trace around user->kernel transition; also improve `stm-asc`/UART QEMU stub for real ttyAS0.
+
+## RTE delay-slot reset-loop fix (2027-01-01, local qemu-bench)
+
+### Symptom
+With minimal initramfs (`rdinit=/init`, loop init) the VIP19x3 2.6.32.59 kernel reached init/userspace, then entered a silent reset loop.
+
+Trace (`-d cpu,guest_errors`):
+- RTE delay slot TB at `0x80608822` (nop after `rte`) with `SPC/delayed_pc=0x80721190`.
+- Next TB at `0x80721190` was still marked `in rte delay slot (delayed_pc=0x80721190)`.
+- CPU reset to `0xA0000000` (`sr=0x700000f0`) and boot repeated.
+- No userspace `pc=0x00400074` observed in the failing trace.
+
+### Root cause
+Local SH4 RTE handling in `target/sh4/translate.c` set `TB_FLAG_DELAY_SLOT_RTE` but also set `ctx->base.is_jmp = DISAS_STOP` at the RTE instruction. This stopped translation before the RTE delay slot was translated in the same TB (unlike normal delayed branches), leaving delay-slot state inconsistent.
+
+### Fix
+In `qemu-bench/qemu-src/target/sh4/translate.c` (RTE case): remove `DISAS_STOP` and let translation continue into the delay slot instruction.
+
+Patch saved as: `docs/research/qemu-sh4-rte-delay-slot-fix.patch`.
+
+### Result after fix
+Command:
+
+```bash
+timeout 8 <workdir>/qemu/qemu-bench/qemu-src/build/qemu-system-sh4 -M vip1003g -nographic -monitor none -serial stdio \
+  -kernel <workdir>/src/kernel-vip19x3/linux-sh4-2.6.32.59_stm24_0211/vmlinux \
+  -initrd <workdir>/tmp/loop-p.cpio.gz \
+  -append "console=ttyAS0,115200 rdinit=/init sh_mv=vip19x3 loglevel=7"
+```
+
+Observed:
+- Boot reaches `Freeing unused kernel memory: 132k freed`.
+- No reset loop (`pc=0xa0000000` not seen after init in CPU trace).
+- Process stays alive until timeout.
+
+### Remaining blocker
+Userspace console still not usable (`Warning: unable to open an initial console.` / no ttyAS0 output). Next step is ST ASC stub/ttyAS0 behavior or a temporary userspace-visible debug console path.
