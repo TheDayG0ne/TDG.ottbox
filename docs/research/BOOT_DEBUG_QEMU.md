@@ -260,18 +260,20 @@ Userspace console still not usable (`Warning: unable to open an initial console.
 
 ## Kernel binary patches (bring-up, temporary)
 
-When relinking a fresh VIP19x3 2.6.32.59 vmlinux for QEMU bring-up, these temporary binary patches were used:
+When relinking a fresh VIP19x3 2.6.32.59 vmlinux for QEMU bring-up, use `scripts/patch-vip19x3-vmlinux-bringup.py` (resolves symbols, patches vmlinux in place).
 
-- `stm_pad_claim` -> return 0 (`mov #0,r0; rts; nop`)
-- `init_jffs2_fs` -> return 0
-- `stm_afm_nand_init` -> return 0
+Current patches:
 
-SH4 is little-endian in this build; patch bytes must be encoded as little-endian 16-bit words:
+- `stm_pad_claim` -> return 1 (`mov #1,r0; rts; nop`; SH4 LE bytes `01 e0 0b 00 09 00`) so ASC pad-claim path does not fail on `-EBUSY`.
+- `init_jffs2_fs` -> return 0 (`00 e0 0b 00 09 00`).
+- `stm_afm_nand_init` -> return 0 (`00 e0 0b 00 09 00`).
+- `movca.l r0,@rn` -> `mov.l r0,@rn` in executable sections (workaround for QEMU SH4 `movca.l` hang observed in memset/early bootmem).
 
-```text
-mov #0,r0  (0xE000) -> 00 E0
-rts        (0x000B) -> 0B 00
-nop        (0x0009) -> 09 00
-```
+SH4 is little-endian in this build; patch bytes must be encoded as little-endian 16-bit words.
 
-Caution: after a clean rebuild these 3 patches alone were not sufficient to recover the previous known-good boot state; the full local bring-up patch set still needs to be reconstructed/documented.
+### 2027-01-02 debug notes (this session)
+
+- Fresh relinked+patched vmlinux hung after `Console: colour dummy device 80x25` (and buffered `pmb_init: skipped for QEMU bring-up`).
+- QEMU exec trace showed loops in bootmem: first in `memset` (`movca.l` in memset), then in `__free()` (`mm/bootmem.c`) called with an inverted range (`sidx=0xb07 eidx=0xb06`, `n=0xffffffff`) which causes an unsigned loop wrap/hang.
+- After adding a local guard for inverted ranges in `__free/__reserve` (debug build) boot progressed past that point but still did not reach the previous "good-ish" state (`Overmounted tmpfs` / initramfs unpack / init panic). Full bring-up source patch set is still not reconstructed.
+- Reference "good-ish" log: `tmp/boot-realinit2.log` (reaches initramfs unpack, ASC driver initialized, then `Attempted to kill init!`; no usable `ttyAS0`).

@@ -5,6 +5,7 @@ Patches (SH4 little-endian):
 - stm_pad_claim: return 1 (non-NULL) so ASC pad claim check passes in QEMU
 - init_jffs2_fs: return 0
 - stm_afm_nand_init: return 0
+- movca.l r0,@rn -> mov.l r0,@rn in executable sections (QEMU movca.l hang workaround)
 
 This is a temporary hack for QEMU bring-up only.
 """
@@ -60,6 +61,26 @@ def main():
         old = bytes(data[off:off+len(patch)])
         print(f"{name} vma={hex(vma)} sec={sec} off={hex(off)} old={old.hex()} new={patch.hex()}")
         data[off:off+len(patch)] = patch
+
+    # movca.l r0,@rn (C3 0n LE bytes) -> mov.l r0,@rn (02 2n) in executable sections.
+    # QEMU SH4 movca.l emulation can hang (observed in memset during VIP19x3 bring-up).
+    movca = 0
+    for name, addr, off, size in sections:
+        # detect executable by reading flags via readelf -S is awkward here; use common names
+        if not (name.startswith('.text') or name.startswith('.init.text') or name.startswith('.exit.text') or name == '.uncached'):
+            continue
+        end = off + size
+        i = off
+        while i + 1 < end:
+            if data[i] == 0xC3 and (data[i + 1] & 0xF0) == 0x00:
+                n = data[i + 1] & 0x0F
+                data[i] = 0x02
+                data[i + 1] = 0x20 | n
+                movca += 1
+                i += 2
+            else:
+                i += 2
+    print(f"movca.l patched: {movca} (exec sections)")
 
     if not args.dry_run:
         open(args.vmlinux, "wb").write(data)
