@@ -1,0 +1,36 @@
+id: infomir-mag-mag-324
+vendor: Infomir
+model: MAG324
+aliases:
+  - MAG324w2
+status: draft
+hardware:
+  soc: Broadcom BCM75839 (MIPS)
+  cpu: MIPS 750 MHz
+  ram: 512 MB
+  storage: 512 MB NAND
+  video: 1080p
+  bootloader: U-Boot
+stock:
+  os: Linux (Infomir STB Linux)
+tdg_ottbox:
+  status: scaffold
+  modes:
+    - tv
+    - player
+    - kiosk
+  ui: webui + screen-ui (generic)
+  notes: Broadcom-based Infomir STB.
+sdk_toolchain:
+  name: Infomir STB SDK (Broadcom branch)
+  references:
+    - "https://soft.infomir.com/mag324/release/"
+    - "https://wiki.infomir.eu/eng/set-top-box/stb-linux-webkit/mag322-324-349-351"
+    - "https://github.com/Nepose/MAG_Software_Portal"
+  notes: Same Broadcom SDK flow as MAG322.
+bringup:
+  uart: TBD
+  dump: TBD
+  install_method:
+    - TBD
+  root_access: TBD

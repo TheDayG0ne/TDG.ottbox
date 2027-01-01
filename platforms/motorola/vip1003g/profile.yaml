@@ -1,0 +1,36 @@
+id: motorola-vip1003g
+vendor: Motorola
+model: VIP1003G / VIP 1003 G
+aliases:
+  - Motorola STB VIP1003G
+  - Motorola VIP 1003 G
+status: active
+hardware:
+  soc: STi7105 (ST40)
+  cpu: SH4 (ST40)
+  ram: 256 MB
+  storage: NAND (TBD size)
+  video: HD
+  bootloader: U-Boot (KreaTV)
+stock:
+  os: Linux 2.6.23 (KreaTV/STLinux)
+tdg_ottbox:
+  status: scaffold
+  modes:
+    - tv
+    - player
+    - kiosk
+  ui: webui + screen-ui (generic)
+  notes: Primary reference target in this repo. QEMU model vip1003g exists; bring-up in progress.
+sdk_toolchain:
+  name: STLinux SH4 / Motorola KreaTV SDK (local) + ST40 toolchain
+  references:
+    - "https://github.com/TheDayG0ne/stlinux-linux-2.6.23.17"
+    - "https://github.com/TheDayG0ne/qemu-bench"
+  notes: "Use local SDK/toolchain in workdir (see repo docs). ST40 toolchain binaries: sh4-motorola-linux-uclibc-*."
+bringup:
+  uart: TBD
+  dump: TBD
+  install_method:
+    - TBD
+  root_access: TBD

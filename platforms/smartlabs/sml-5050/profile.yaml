@@ -1,0 +1,35 @@
+id: smartlabs-sml-5050
+vendor: SmartLabs
+model: SML-5050
+aliases:
+
+status: draft
+hardware:
+  soc: HiSilicon Hi3798MV100
+  cpu: "ARM Cortex-A7 (quad, per SoC)"
+  ram: 512 MB
+  storage: 256 MB (TBD)
+  video: 4Kp30
+  bootloader: U-Boot/HiBoot (TBD)
+stock:
+  os: Linux
+tdg_ottbox:
+  status: scaffold
+  modes:
+    - tv
+    - player
+    - kiosk
+  ui: webui + screen-ui (generic)
+  notes: Rostelecom STB (sml_hi3798mv100).
+sdk_toolchain:
+  name: HiSilicon HiSTBLinux SDK (Hi3798MV100)
+  references:
+    - "https://github.com/07bug/HiSTBLinuxV100R005C00SPC060"
+    - "https://github.com/glinuz/hi3798mv100"
+  notes: "HiSTBLinuxV100 SDK line, arm-hisiv200-linux toolchain (as used by EC6108V9 projects)."
+bringup:
+  uart: TBD
+  dump: TBD
+  install_method:
+    - TBD
+  root_access: TBD

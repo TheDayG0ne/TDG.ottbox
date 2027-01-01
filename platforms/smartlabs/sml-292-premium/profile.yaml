@@ -1,0 +1,34 @@
+id: smartlabs-sml-292-premium
+vendor: SmartLabs
+model: SML-292 Premium
+aliases:
+  - SML-292 HD Premium
+status: draft
+hardware:
+  soc: STi7105
+  cpu: ST40/SH4
+  ram: 256 MB
+  storage: 128 MB NAND (TBD)
+  video: HD 1080p + 3D (per marketing)
+  bootloader: U-Boot (TBD)
+stock:
+  os: Linux 2.6 (STLinux)
+tdg_ottbox:
+  status: scaffold
+  modes:
+    - tv
+    - player
+    - kiosk
+  ui: webui + screen-ui (generic)
+  notes: Premium variant of SML-282 family; 2xUSB.
+sdk_toolchain:
+  name: STLinux / STi7105 SH4 toolchain
+  references:
+    - "https://nastroisam.ru/smartlabs-sml-282-hd-i-sml-292-hd/"
+  notes: STLinux SH4 cross-toolchain.
+bringup:
+  uart: TBD
+  dump: TBD
+  install_method:
+    - TBD
+  root_access: TBD

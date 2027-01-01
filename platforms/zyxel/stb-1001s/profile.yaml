@@ -1,0 +1,35 @@
+id: zyxel-stb-1001s
+vendor: Zyxel
+model: STB-1001S
+aliases:
+
+status: draft
+hardware:
+  soc: "STB/Linux SoC (TBD, likely STi71xx family)"
+  cpu: TBD
+  ram: 128 MB (TBD)
+  storage: TBD
+  video: SD/HD (MPEG2/MPEG4/H.264 per spec)
+  bootloader: TBD
+stock:
+  os: Linux
+tdg_ottbox:
+  status: scaffold
+  modes:
+    - tv
+    - player
+    - kiosk
+  ui: webui + screen-ui (generic)
+  notes: Zyxel IP STB. Public manual/specs exist; toolchain likely vendor SDK/NDA.
+sdk_toolchain:
+  name: Vendor SDK / embedded Linux toolchain (TBD)
+  references:
+    - "https://www.manualslib.com/manual/200610/Zyxel-Communications-Stb-1001s.html"
+    - "http://telecomsite.ru/news/nets/477"
+  notes: Need board dump/UART to identify exact SoC and toolchain.
+bringup:
+  uart: TBD
+  dump: TBD
+  install_method:
+    - TBD
+  root_access: TBD

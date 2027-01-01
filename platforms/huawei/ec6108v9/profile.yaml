@@ -1,0 +1,36 @@
+id: huawei-ec6108v9
+vendor: Huawei
+model: EC6108V9
+aliases:
+  - EC6108V9C (HiSilicon variant)
+status: draft
+hardware:
+  soc: HiSilicon Hi3798MV100 (common variant)
+  cpu: ARM Cortex-A7
+  ram: 1 GB (variant dependent)
+  storage: 4/8 GB eMMC (variant dependent)
+  video: 1080p/4K30 (SoC capable)
+  bootloader: HiBoot/fastboot
+stock:
+  os: Android 4.4 (stock) / Linux possible
+tdg_ottbox:
+  status: scaffold
+  modes:
+    - tv
+    - player
+    - kiosk
+  ui: webui + screen-ui (generic)
+  notes: Popular Huawei IPTV box. Multiple hardware variants exist (HiSilicon vs Rockchip V9A).
+sdk_toolchain:
+  name: HiSTBLinux SDK (Hi3798MV100) + arm-hisiv200-linux toolchain
+  references:
+    - "https://github.com/07bug/HiSTBLinuxV100R005C00SPC060"
+    - "https://github.com/glinuz/hi3798mv100"
+    - "https://github.com/yuzhongbin/HiSTB"
+  notes: "Public HiSTBLinux SDK trees exist on GitHub. Toolchain: arm-hisiv200-linux (from SDK)."
+bringup:
+  uart: TBD
+  dump: TBD
+  install_method:
+    - TBD
+  root_access: TBD

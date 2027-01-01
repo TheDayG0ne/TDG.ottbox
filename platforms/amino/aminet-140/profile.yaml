@@ -1,0 +1,34 @@
+id: amino-aminet-140
+vendor: Amino
+model: AmiNET 140
+aliases:
+  - A140
+status: placeholder
+hardware:
+  soc: "TBD (Amino legacy STB, needs confirmation)"
+  cpu: TBD
+  ram: TBD
+  storage: TBD
+  video: TBD
+  bootloader: TBD
+stock:
+  os: Linux (Amino firmware)
+tdg_ottbox:
+  status: scaffold
+  modes:
+    - tv
+    - player
+    - kiosk
+  ui: webui + screen-ui (generic)
+  notes: Legacy Amino IPTV STB model.
+sdk_toolchain:
+  name: "Amino/STLinux SDK (legacy, likely NDA)"
+  references:
+
+  notes: Confirm SoC/UART before SDK selection.
+bringup:
+  uart: TBD
+  dump: TBD
+  install_method:
+    - TBD
+  root_access: TBD

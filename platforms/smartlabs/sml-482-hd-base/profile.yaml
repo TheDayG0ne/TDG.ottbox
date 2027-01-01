@@ -1,0 +1,36 @@
+id: smartlabs-sml-482-hd-base
+vendor: SmartLabs
+model: SML-482 HD Base
+aliases:
+  - SML-482
+status: draft
+hardware:
+  soc: "Broadcom BCM7230/BCM7231 (SMP867x family, MIPS)"
+  cpu: BMIPS4380 dual-thread (MIPS32)
+  ram: 512 MB DDR3
+  storage: 256 MB NAND + 8 MB SPI boot
+  video: HD 1080p
+  bootloader: CFE v3.53
+stock:
+  os: Linux 2.6.37 (STBlinux)
+tdg_ottbox:
+  status: scaffold
+  modes:
+    - tv
+    - player
+    - kiosk
+  ui: webui + screen-ui (generic)
+  notes: Popular Rostelecom box. Public boot artifacts exist (sw3nlab/sml482hd). Gentoo rootfs project exists (kilobyt1/sml482-gentoo).
+sdk_toolchain:
+  name: Broadcom STB toolchain / stbgcc-4.5.3-1.3
+  references:
+    - "https://github.com/sw3nlab/sml482hd"
+    - "https://github.com/kilobyt1/sml482-gentoo"
+    - "https://4pda.to/forum/index.php?showtopic=608071"
+  notes: "Cross-compiler: stbgcc-4.5.3-1.3 (mipsel). CFE bootloader. SDK not publicly redistributed; use generic mipsel-linux-musl/gnu or Broadcom STB GCC if available."
+bringup:
+  uart: TBD
+  dump: TBD
+  install_method:
+    - TBD
+  root_access: TBD

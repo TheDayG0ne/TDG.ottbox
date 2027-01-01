@@ -4,11 +4,11 @@
 
 ## Компоненты
 
-- `platforms/appletv3/daemon/` — `tdg-ottboxd`: HTTP-сервер, раздача web UI, JSON API, сохранение состояния.
-- `platforms/appletv3/app/` — полноэкранное приложение (UIWebView), показывает интерфейс TDG.ottbox как отдельный UI (по принципу Kodi).
-- `platforms/appletv3/onscreen/` — BackRow/frappliance skeleton (альтернативная интеграция).
-- `platforms/appletv3/launchd/` — launchd plist.
-- `platforms/appletv3/scripts/package-deb.sh` — упаковка `.deb`.
+- `platforms/apple/appletv3/daemon/` — `tdg-ottboxd`: HTTP-сервер, раздача web UI, JSON API, сохранение состояния.
+- `platforms/apple/appletv3/app/` — полноэкранное приложение (UIWebView), показывает интерфейс TDG.ottbox как отдельный UI (по принципу Kodi).
+- `platforms/apple/appletv3/onscreen/` — BackRow/frappliance skeleton (альтернативная интеграция).
+- `platforms/apple/appletv3/launchd/` — launchd plist.
+- `platforms/apple/appletv3/scripts/package-deb.sh` — упаковка `.deb`.
 
 ## API
 
@@ -24,8 +24,8 @@
 ## Сборка daemon (хост)
 
 ```sh
-make -C platforms/appletv3/daemon host
-./platforms/appletv3/daemon/tdg-ottboxd 8080 ./webui
+make -C platforms/apple/appletv3/daemon host
+./platforms/apple/appletv3/daemon/tdg-ottboxd 8080 ./webui
 ```
 
 ## Сборка для ATV3

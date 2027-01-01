@@ -71,15 +71,24 @@
 
 ## Apple TV 3 (jailbroken)
 
-Каркас сервиса/приложения для jailbroken Apple TV 3 (AppleTV3,1/3,2): `platforms/appletv3/` (daemon + HTTP API + on-screen skeleton + launchd + packaging).
+Каркас сервиса/приложения для jailbroken Apple TV 3 (AppleTV3,1/3,2): `platforms/apple/appletv3/` (daemon + HTTP API + on-screen skeleton + launchd + packaging).
 
-## Eltex NV (заготовки)
+## Платформы
 
-Профили/заготовки для приставок Eltex NV (от ранних моделей до NV-511): `platforms/eltex/`.
+Индекс: `platforms/README.md`. SDK/тулчейны: `sdks/README.md`.
 
-## Android WebApp (generic)
-
-Общая Android WebView-оболочка для TDG.ottbox UI: `platforms/android-webapp/`.
+- Apple TV 3: `platforms/apple/appletv3/`
+- Eltex NV: `platforms/eltex/nv-series/`
+- SmartLabs SML: `platforms/smartlabs/`
+- Infomir MAG: `platforms/infomir-mag/`
+- Amino AmiNET: `platforms/amino/`
+- Zyxel: `platforms/zyxel/`
+- Motorola VIP1003G: `platforms/motorola/vip1003g/`
+- Huawei EC6108V9: `platforms/huawei/ec6108v9/`
+- Sagemcom: `platforms/sagemcom/`
+- Intex: `platforms/intex/`
+- Ростелеком/Promsvyaz: `platforms/rostelecom/`
+- Generic Android WebApp: `platforms/_generic/android-webapp/`
 
 ## Разработка
 

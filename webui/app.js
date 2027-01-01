@@ -453,6 +453,7 @@
       onOk: () => {
         appendLog('warn', 'system: перезагрузка по запросу пользователя (webui)');
         showToast('Перезагрузка...', 'warn');
+        fetch('/api/reboot', {method:'POST'}).catch(() => fetch('/cgi-bin/reboot', {method:'POST'}).catch(() => {}));
         showOverlayProgress('rebootScreen', 'rebootBar', 'rebootText', [
           [10, 'Остановка сервисов...'],
           [32, 'Сохранение настроек...'],
@@ -774,6 +775,7 @@
     if (!options.silent) {
       appendLog('info', `mode: выбран режим ${modeLabel(mode)}`);
       showToast('Режим: ' + modeLabel(mode));
+      fetch('/api/mode', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({mode})}).catch(()=>{});
     }
     saveConfig();
     renderScreenState();

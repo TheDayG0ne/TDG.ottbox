@@ -1,0 +1,36 @@
+id: infomir-mag-mag-250-micro
+vendor: Infomir
+model: MAG250 Micro
+aliases:
+  - MAG250
+status: draft
+hardware:
+  soc: STi7105
+  cpu: ST40/SH4
+  ram: 256 MB
+  storage: 256 MB NAND
+  video: 1080p
+  bootloader: U-Boot
+stock:
+  os: Linux (Infomir STB Linux/Qt/WebKit era)
+tdg_ottbox:
+  status: scaffold
+  modes:
+    - tv
+    - player
+    - kiosk
+  ui: webui + screen-ui (generic)
+  notes: Classic STi7105 Infomir box. Also sold as Rostelecom IPTV RT STB HD (same base).
+sdk_toolchain:
+  name: Infomir STB SDK (STM branch) + STLinux SH4 toolchain
+  references:
+    - "https://soft.infomir.com/stb/archive"
+    - "https://wiki.infomir.eu/eng/set-top-box/stb-linux-webkit/mag250"
+    - "https://github.com/Nepose/MAG_Software_Portal"
+  notes: STM/STi7105 image flow in Infomir SDK (`stm/` dir). SH4 cross-toolchain required.
+bringup:
+  uart: TBD
+  dump: TBD
+  install_method:
+    - TBD
+  root_access: TBD

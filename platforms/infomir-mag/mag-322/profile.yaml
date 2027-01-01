@@ -1,0 +1,36 @@
+id: infomir-mag-mag-322
+vendor: Infomir
+model: MAG322
+aliases:
+  - MAG322w1
+status: draft
+hardware:
+  soc: Broadcom BCM75839 (MIPS)
+  cpu: MIPS 750 MHz
+  ram: 512 MB
+  storage: 512 MB NAND
+  video: 1080p
+  bootloader: U-Boot
+stock:
+  os: Linux (Infomir STB Linux)
+tdg_ottbox:
+  status: scaffold
+  modes:
+    - tv
+    - player
+    - kiosk
+  ui: webui + screen-ui (generic)
+  notes: Broadcom-based Infomir STB. Shares image family with MAG324 in some releases.
+sdk_toolchain:
+  name: Infomir STB SDK (Broadcom branch)
+  references:
+    - "https://soft.infomir.com/mag322/release/"
+    - "https://wiki.infomir.eu/eng/set-top-box/stb-linux-webkit/mag322-324-349-351"
+    - "https://github.com/Nepose/MAG_Software_Portal"
+  notes: Use Broadcom branch of Infomir operator utilities; kernel signing scripts in SDK.
+bringup:
+  uart: TBD
+  dump: TBD
+  install_method:
+    - TBD
+  root_access: TBD

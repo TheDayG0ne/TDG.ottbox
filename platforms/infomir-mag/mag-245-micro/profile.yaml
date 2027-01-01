@@ -1,0 +1,36 @@
+id: infomir-mag-mag-245-micro
+vendor: Infomir
+model: MAG245 / MAG245 Micro
+aliases:
+  - MAG245D
+status: draft
+hardware:
+  soc: STiH207 (STiH207/ARM?) TBD; often reported as STiH207
+  cpu: ARM
+  ram: 512 MB
+  storage: 256 MB NAND
+  video: 1080p
+  bootloader: U-Boot
+stock:
+  os: Linux (Infomir STB Linux)
+tdg_ottbox:
+  status: scaffold
+  modes:
+    - tv
+    - player
+    - kiosk
+  ui: webui + screen-ui (generic)
+  notes: Infomir Linux STB. Uses Infomir operator utilities/STB SDK image format.
+sdk_toolchain:
+  name: Infomir STB SDK / Operator Utilities
+  references:
+    - "https://wiki.infomir.eu/eng/set-top-box/for-developers/stb-linux-webkit/customization/operator-utilities-and-instructions-for-building-stb-software-image"
+    - "https://soft.infomir.com/stbsdk/"
+    - "https://github.com/Nepose/MAG_Software_Portal"
+  notes: Infomir SDK is Linux 32-bit oriented (Ubuntu i386 recommended by docs). Use Nepose/MAG_Software_Portal for reproducible tooling.
+bringup:
+  uart: TBD
+  dump: TBD
+  install_method:
+    - TBD
+  root_access: TBD

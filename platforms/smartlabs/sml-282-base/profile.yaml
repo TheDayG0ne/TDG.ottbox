@@ -1,0 +1,35 @@
+id: smartlabs-sml-282-base
+vendor: SmartLabs
+model: SML-282 Base
+aliases:
+  - SML-282 HD Base
+status: draft
+hardware:
+  soc: STi7105
+  cpu: ST40/SH4
+  ram: 256 MB
+  storage: 128 MB NAND (TBD)
+  video: HD 1080p
+  bootloader: U-Boot (TBD)
+stock:
+  os: Linux 2.6 (STLinux)
+tdg_ottbox:
+  status: scaffold
+  modes:
+    - tv
+    - player
+    - kiosk
+  ui: webui + screen-ui (generic)
+  notes: IPTV STB by SmartLabs/Promwad. STi7105 platform similar to VIP1003G class.
+sdk_toolchain:
+  name: STLinux / STi7105 SH4 toolchain
+  references:
+    - "https://nastroisam.ru/smartlabs-sml-282-hd-i-sml-292-hd/"
+    - "https://wiki.stlinux.com/"
+  notes: Use STLinux SH4 cross-toolchain (stlinux24/sh4). Same family as vip1003g toolchain.
+bringup:
+  uart: TBD
+  dump: TBD
+  install_method:
+    - TBD
+  root_access: TBD

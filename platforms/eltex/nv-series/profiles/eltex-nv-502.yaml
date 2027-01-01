@@ -1,0 +1,33 @@
+id: eltex-nv-502
+vendor: Eltex
+model: NV-502
+family: Eltex NV series
+status: placeholder
+stock:
+  os: Android (TBD)
+  shell: unknown
+  update: unknown
+hardware:
+  soc: unknown
+  cpu: unknown
+  ram: unknown
+  storage: unknown
+  video: unknown
+  interfaces:
+
+tdg_ottbox:
+  target: generic-arm-linux-or-android-app
+  ui: webui + screen-ui
+  modes:
+    - tv
+    - player
+    - kiosk
+  status: scaffold
+  notes: Requested model; specs need confirmation.
+bringup:
+  uart: TBD
+  bootloader: TBD
+  flash_layout: TBD
+  root_access: TBD
+  install_method:
+    - TBD
