@@ -257,3 +257,21 @@ Observed:
 
 ### Remaining blocker
 Userspace console still not usable (`Warning: unable to open an initial console.` / no ttyAS0 output). Next step is ST ASC stub/ttyAS0 behavior or a temporary userspace-visible debug console path.
+
+## Kernel binary patches (bring-up, temporary)
+
+When relinking a fresh VIP19x3 2.6.32.59 vmlinux for QEMU bring-up, these temporary binary patches were used:
+
+- `stm_pad_claim` -> return 0 (`mov #0,r0; rts; nop`)
+- `init_jffs2_fs` -> return 0
+- `stm_afm_nand_init` -> return 0
+
+SH4 is little-endian in this build; patch bytes must be encoded as little-endian 16-bit words:
+
+```text
+mov #0,r0  (0xE000) -> 00 E0
+rts        (0x000B) -> 0B 00
+nop        (0x0009) -> 09 00
+```
+
+Caution: after a clean rebuild these 3 patches alone were not sufficient to recover the previous known-good boot state; the full local bring-up patch set still needs to be reconstructed/documented.
