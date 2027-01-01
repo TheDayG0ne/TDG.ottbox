@@ -45,7 +45,11 @@
 
 ## Отдельные репозитории (сохранённые SDK)
 
-- https://github.com/TheDayG0ne/tdg-sdk-mag-portal — Infomir MAG Software Portal (содержимое SDK/утилит сохранено)
-- https://github.com/TheDayG0ne/tdg-sdk-smartlabs-sml482 — SmartLabs SML-482 (sml482hd + sml482-gentoo)
-- https://github.com/TheDayG0ne/tdg-sdk-hisilicon-histb — HiSTBLinuxV100R005C00SPC060 (манифест/ссылка; полный локальный клон сохранён в workdir)
-- https://github.com/TheDayG0ne/tdg-sdk-hisilicon-hi3798mv100 — glinuz/hi3798mv100 (манифест/ссылка; полный локальный клон сохранён в workdir)
+- https://github.com/TheDayG0ne/tdg-sdk-mag-portal — Infomir MAG Software Portal (полное содержимое сохранено).
+- https://github.com/TheDayG0ne/tdg-sdk-smartlabs-sml482 — SmartLabs SML-482 (`sml482hd` + `sml482-gentoo`).
+- https://github.com/TheDayG0ne/tdg-sdk-hisilicon-histb — `HiSTBLinuxV100R005C00SPC060` (полный SDK залит частями/чанками, не одним огромным push).
+- https://github.com/TheDayG0ne/tdg-sdk-hisilicon-hi3798mv100 — `glinuz/hi3798mv100` (полный SDK/дерево залито частями/чанками; 4 битых symlink-а в исходнике на `/root/...` пропущены).
+
+Локальные полные клоны/копии также сохранены в `/home/thedayg0ne/vip1003g_work/sdk/`.
+
+> Для больших деревьев использовать поэтапную заливку (batched commits/pushes по каталогам) и staging на диске с запасом места (не `/tmp` tmpfs).
