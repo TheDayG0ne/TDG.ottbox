@@ -1,0 +1,39 @@
+id: eltex-nv-510-wb
+vendor: Eltex
+model: NV-510-WB
+family: Eltex NV series
+status: draft
+stock:
+  os: Android 7.1
+  shell: unknown
+  update: unknown
+hardware:
+  soc: unknown (Amlogic/RTD family TBD, needs dump)
+  cpu: ARM (TBD)
+  ram: 2 GB
+  storage: 8 GB Flash
+  video: 4Kp60 / Full HD 1080p
+  interfaces:
+    - LAN 10/100/1000
+    - USB 2.0 x2
+    - HDMI 2.0
+    - microSD
+    - IR ext
+    - Wi-Fi 802.11a/b/g/n/ac
+    - Bluetooth
+tdg_ottbox:
+  target: generic-arm-linux-or-android-app
+  ui: webui + screen-ui
+  modes:
+    - tv
+    - player
+    - kiosk
+  status: scaffold
+  notes: WB variant with Wi-Fi/BT and voice remote support in stock FW.
+bringup:
+  uart: TBD
+  bootloader: TBD
+  flash_layout: TBD
+  root_access: TBD
+  install_method:
+    - TBD

@@ -1,0 +1,36 @@
+id: eltex-nv-510
+vendor: Eltex
+model: NV-510
+family: Eltex NV series
+status: draft
+stock:
+  os: Android 7.1 (TBD variant)
+  shell: unknown
+  update: unknown
+hardware:
+  soc: unknown (needs confirmation)
+  cpu: unknown
+  ram: 2 GB (TBD)
+  storage: 8 GB (TBD)
+  video: 4Kp60 (TBD)
+  interfaces:
+    - LAN 10/100/1000
+    - USB 2.0
+    - HDMI
+    - microSD (TBD)
+tdg_ottbox:
+  target: generic-arm-linux-or-android-app
+  ui: webui + screen-ui
+  modes:
+    - tv
+    - player
+    - kiosk
+  status: scaffold
+  notes: Base 510 family slot; confirm against exact SKU before bring-up.
+bringup:
+  uart: TBD
+  bootloader: TBD
+  flash_layout: TBD
+  root_access: TBD
+  install_method:
+    - TBD

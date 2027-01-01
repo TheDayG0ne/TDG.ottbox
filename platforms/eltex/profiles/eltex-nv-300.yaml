@@ -1,0 +1,38 @@
+id: eltex-nv-300
+vendor: Eltex
+model: NV-300
+family: Eltex NV series
+status: draft
+stock:
+  os: Linux
+  shell: unknown
+  update: unknown
+hardware:
+  soc: Broadcom BCM7230 (per catalog)
+  cpu: unknown
+  ram: 1 GB
+  storage: 512 MB Flash
+  video: Full HD 1080p
+  interfaces:
+    - LAN 10/100
+    - USB 2.0 x2
+    - AV
+    - HDMI 1.4
+    - external USB Wi-Fi adapter
+    - IR ext
+tdg_ottbox:
+  target: generic-arm-linux-or-android-app
+  ui: webui + screen-ui
+  modes:
+    - tv
+    - player
+    - kiosk
+  status: scaffold
+  notes: Linux-based media center; HLS/DRM support in stock firmware.
+bringup:
+  uart: TBD
+  bootloader: TBD
+  flash_layout: TBD
+  root_access: TBD
+  install_method:
+    - TBD

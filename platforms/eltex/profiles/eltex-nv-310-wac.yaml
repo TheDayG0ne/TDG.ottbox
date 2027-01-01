@@ -1,0 +1,36 @@
+id: eltex-nv-310-wac
+vendor: Eltex
+model: NV-310-Wac
+family: Eltex NV series
+status: draft
+stock:
+  os: Android 4.2
+  shell: unknown
+  update: unknown
+hardware:
+  soc: unknown (needs confirmation)
+  cpu: unknown
+  ram: 1 GB
+  storage: unknown
+  video: Full HD (TBD)
+  interfaces:
+    - LAN
+    - USB
+    - HDMI
+    - Wi-Fi 802.11a/b/g/n/ac (2.4/5GHz)
+tdg_ottbox:
+  target: generic-arm-linux-or-android-app
+  ui: webui + screen-ui
+  modes:
+    - tv
+    - player
+    - kiosk
+  status: scaffold
+  notes: Wi-Fi variant of NV-310.
+bringup:
+  uart: TBD
+  bootloader: TBD
+  flash_layout: TBD
+  root_access: TBD
+  install_method:
+    - TBD

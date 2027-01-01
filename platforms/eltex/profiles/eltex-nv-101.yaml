@@ -1,0 +1,35 @@
+id: eltex-nv-101
+vendor: Eltex
+model: NV-101
+family: Eltex NV series
+status: draft
+stock:
+  os: Linux
+  shell: unknown
+  update: unknown
+hardware:
+  soc: unknown (NV-10x family)
+  cpu: unknown
+  ram: unknown
+  storage: unknown
+  video: Full HD 1080p (TBD)
+  interfaces:
+    - Ethernet
+    - USB
+    - HDMI (TBD)
+tdg_ottbox:
+  target: generic-arm-linux-or-android-app
+  ui: webui + screen-ui
+  modes:
+    - tv
+    - player
+    - kiosk
+  status: scaffold
+  notes: Mentioned in operator firmware lineups; hardware details need confirmation.
+bringup:
+  uart: TBD
+  bootloader: TBD
+  flash_layout: TBD
+  root_access: TBD
+  install_method:
+    - TBD

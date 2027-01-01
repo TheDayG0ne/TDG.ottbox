@@ -1,0 +1,33 @@
+id: eltex-nv-511
+vendor: Eltex
+model: NV-511
+family: Eltex NV series
+status: placeholder
+stock:
+  os: TBD (needs confirmation)
+  shell: unknown
+  update: unknown
+hardware:
+  soc: unknown
+  cpu: unknown
+  ram: unknown
+  storage: unknown
+  video: unknown
+  interfaces:
+
+tdg_ottbox:
+  target: generic-arm-linux-or-android-app
+  ui: webui + screen-ui
+  modes:
+    - tv
+    - player
+    - kiosk
+  status: scaffold
+  notes: Requested slot (range up to NV-511). Public specs not confirmed in this pass; fill after dump/UART/product datasheet.
+bringup:
+  uart: TBD
+  bootloader: TBD
+  flash_layout: TBD
+  root_access: TBD
+  install_method:
+    - TBD

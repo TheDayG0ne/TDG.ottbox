@@ -1,0 +1,39 @@
+id: eltex-nv-501-wac
+vendor: Eltex
+model: NV-501-Wac
+family: Eltex NV series
+status: draft
+stock:
+  os: Android 4.4
+  shell: unknown
+  update: unknown
+hardware:
+  soc: Realtek RTD1195
+  cpu: ARM
+  ram: 1 GB
+  storage: 4 GB Flash
+  video: 4Kp30 / Full HD 1080p
+  interfaces:
+    - LAN 10/100/1000
+    - USB 2.0 x2
+    - HDMI 1.4
+    - microSD
+    - IR ext
+    - AV out
+    - Wi-Fi 802.11a/b/g/n/ac (2.4/5GHz)
+tdg_ottbox:
+  target: generic-arm-linux-or-android-app
+  ui: webui + screen-ui
+  modes:
+    - tv
+    - player
+    - kiosk
+  status: scaffold
+  notes: Wi-Fi variant of NV-501.
+bringup:
+  uart: TBD
+  bootloader: TBD
+  flash_layout: TBD
+  root_access: TBD
+  install_method:
+    - TBD

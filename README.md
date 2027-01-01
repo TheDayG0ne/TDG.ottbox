@@ -73,6 +73,10 @@
 
 Каркас сервиса/приложения для jailbroken Apple TV 3 (AppleTV3,1/3,2): `platforms/appletv3/` (daemon + HTTP API + on-screen skeleton + launchd + packaging).
 
+## Eltex NV (заготовки)
+
+Профили/заготовки для приставок Eltex NV (от ранних моделей до NV-511): `platforms/eltex/`.
+
 ## Разработка
 
 - Web UI можно открыть локально:
