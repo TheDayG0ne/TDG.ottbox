@@ -277,3 +277,27 @@ SH4 is little-endian in this build; patch bytes must be encoded as little-endian
 - QEMU exec trace showed loops in bootmem: first in `memset` (`movca.l` in memset), then in `__free()` (`mm/bootmem.c`) called with an inverted range (`sidx=0xb07 eidx=0xb06`, `n=0xffffffff`) which causes an unsigned loop wrap/hang.
 - After adding a local guard for inverted ranges in `__free/__reserve` (debug build) boot progressed past that point but still did not reach the previous "good-ish" state (`Overmounted tmpfs` / initramfs unpack / init panic). Full bring-up source patch set is still not reconstructed.
 - Reference "good-ish" log: `tmp/boot-realinit2.log` (reaches initramfs unpack, ASC driver initialized, then `Attempted to kill init!`; no usable `ttyAS0`).
+
+### 2027-01-02 follow-up (root cause + QEMU TE fix)
+
+**Bad `__free` range (root cause, fixed in kernel source):**
+- Symptom: `__free: sidx=b07 eidx=b06 (n=ffffffff) min=40000 low=50000` after `bpa2: partition 'bigphysarea' created ...` (unsigned wrap/hang in `__free`).
+- Call path: `bpa2_init()` (`mm/bpa2.c`) -> `bpa2_add_part()` returns success -> `free_bootmem(virt_to_phys(names), sizeof(*names) * names_cnt)` frees a small `alloc_bootmem()` names array (4 bytes for 1 name).
+- Root cause: `free_bootmem()`/`free_bootmem_node()` compute `start=PFN_UP(addr), end=PFN_DOWN(addr+size)` and pass to `mark_bootmem()` with no empty-range guard. For a sub-page allocation with no fully covered PFN, `start > end` (inverted). `__free` then loops/hangs on unsigned range.
+- Fix (kernel source): `if (start < end)` guard in `free_bootmem()` and `free_bootmem_node()` (`mm/bootmem.c`). Temporary debug range guards in `__free/__reserve` left in place for bring-up.
+
+**QEMU ST ASC STA-bit mismatch (fixed in qemu-bench, rebuilt):**
+- Symptom after bootmem fix: hang after `Console: colour dummy device 80x25` (console flush), PC stuck in `asc_console_write()` waiting for `ASC_STA_TE`.
+- Cause: `qemu/qemu-bench/qemu-src/hw/sh4/sti7105.c` defined `STASC_STA_TE=(1<<8), STASC_STA_THE=(1<<5)` but STLinux driver (`drivers/serial/stm-asc.h`) expects `TE=0x0002 (bit1), THE=0x0004 (bit2), TF=0x0200 (bit9)`.
+- Fix: corrected STA bits in `sti7105.c` to match driver; rebuilt `qemu-system-sh4` (`ninja -j4 qemu-system-sh4` in qemu build dir).
+
+**Boot status after fixes (vmlinux relink + bring-up patches + fixed QEMU):**
+- Reaches `console [ttyAS0] enabled`, `Unpacking initramfs...`, `Overmounted tmpfs`, `Freeing initrd memory: 2048k freed`, then `Freeing unused kernel memory: 132k freed`.
+- No `__free: bogus range` observed.
+- gzip initramfs note: `decompress.o`/`decompress_inflate.o` are `lib-y` (go into `lib/lib.a`), not `lib/built-in.o`; relink must use updated `lib/lib.a` (otherwise `compression method gzip not configured` despite `CONFIG_RD_GZIP=y`).
+- With minimal initrd lacking `/dev/console`: `Warning: unable to open an initial console.` then boot loops/reboots after init exec attempt.
+- With `/dev/console` added to minimal initrd: warning disappears, but boot still loops/reboots after `Freeing unused kernel memory` (no panic string captured in serial log) — init/userspace path still needs investigation (next step: test with known-good initramfs sized consistently with kernel initrd-size hack, or adjust hack).
+
+**Build gotchas (local):**
+- SH toolchain binaries are 32-bit and needed `libz.so.1` (`LD_LIBRARY_PATH=.../tmp/zlib32/usr/lib/i386-linux-gnu`).
+- `make vmlinux` segfaulted after `SYMHASH vmlinux` / link stage in this environment, but `vmlinux`+`System.map` were produced.
