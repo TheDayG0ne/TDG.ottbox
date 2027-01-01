@@ -39,3 +39,5 @@ make -C platforms/appletv3/daemon host
 - `TDG_LOG_PATH` — путь к логу daemon.
 - `TDG_REBOOT_CMD` — команда перезагрузки (по умолчанию `reboot`).
 - `TDG_WEB_ROOT` — каталог web UI.
+- `TDG_PLAYER_CMD` — команда запуска плеера (`%URL%` подставляется).
+- `TDG_STOP_CMD` — команда остановки плеера.

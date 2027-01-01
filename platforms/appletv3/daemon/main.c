@@ -33,6 +33,8 @@ static volatile sig_atomic_t g_running = 1;
 static char g_webroot[PATH_MAX] = "../../webui";
 static char g_state_path[PATH_MAX] = "/tmp/tdg-ottbox-state.json";
 static char g_log_path[PATH_MAX] = "/tmp/tdg-ottbox.log";
+static char g_player_cmd[1024] = "";
+static char g_stop_cmd[256] = "";
 
 static char g_mode[16] = "tv";
 static char g_status[32] = "idle";
@@ -47,6 +49,35 @@ static char g_ip[128] = "";
 
 static void on_signal(int sig) { (void)sig; g_running = 0; }
 static void on_sigchld(int sig) { (void)sig; while (waitpid(-1, NULL, WNOHANG) > 0) {} }
+
+static void run_cmd_bg(const char *cmd) {
+    if (!cmd || !*cmd) return;
+    pid_t pid = fork();
+    if (pid == 0) {
+        execl("/bin/sh", "sh", "-c", cmd, (char *)NULL);
+        _exit(127);
+    }
+}
+
+static void run_url_cmd(const char *tmpl, const char *url) {
+    char cmd[1400];
+    const char *p;
+    char *o = cmd;
+    size_t left = sizeof(cmd) - 1;
+    if (!tmpl || !*tmpl) return;
+    for (p = tmpl; *p && left > 0; ) {
+        if (p[0] == '%' && p[1] == 'U' && p[2] == 'R' && p[3] == 'L' && p[4] == '%') {
+            size_t n = strlen(url ? url : "");
+            if (n > left) n = left;
+            memcpy(o, url ? url : "", n); o += n; left -= n;
+            p += 5;
+        } else {
+            *o++ = *p++; left--;
+        }
+    }
+    *o = '\0';
+    run_cmd_bg(cmd);
+}
 
 static void set_str(char *dst, size_t dstsz, const char *src) {
     if (!src) src = "";
@@ -69,6 +100,8 @@ static void init_paths(void) {
     set_str(g_state_path, sizeof(g_state_path), env_or("TDG_STATE_PATH", "/var/mobile/Library/TDG.ottbox/state.json"));
     if (!path_is_dir("/var/mobile/Library")) set_str(g_state_path, sizeof(g_state_path), env_or("TDG_STATE_PATH", "/tmp/tdg-ottbox-state.json"));
     set_str(g_log_path, sizeof(g_log_path), env_or("TDG_LOG_PATH", "/tmp/tdg-ottbox.log"));
+    set_str(g_player_cmd, sizeof(g_player_cmd), env_or("TDG_PLAYER_CMD", ""));
+    set_str(g_stop_cmd, sizeof(g_stop_cmd), env_or("TDG_STOP_CMD", ""));
 }
 
 static const char *guess_type(const char *path) {
@@ -338,10 +371,12 @@ static void handle_api(int fd, const char *method, const char *path, const char 
         set_str(g_player_url, sizeof(g_player_url), url);
         set_str(g_mode, sizeof(g_mode), "player");
         set_str(g_status, sizeof(g_status), "playing");
+        if (*g_player_cmd) run_url_cmd(g_player_cmd, g_player_url);
         save_state(); log_line("player play: %s", g_player_url);
         status_json(json, sizeof(json)); send_json(fd, "200 OK", json); return;
     }
     if (!strcmp(method, "POST") && !strcmp(path, "/api/player/stop")) {
+        if (*g_stop_cmd) run_cmd_bg(g_stop_cmd);
         set_str(g_status, sizeof(g_status), "stopped"); save_state(); log_line("player stop");
         status_json(json, sizeof(json)); send_json(fd, "200 OK", json); return;
     }
@@ -352,10 +387,12 @@ static void handle_api(int fd, const char *method, const char *path, const char 
         if (json_get_string(body, "type", type, sizeof(type)) && type[0]) set_str(g_kiosk_type, sizeof(g_kiosk_type), type);
         set_str(g_mode, sizeof(g_mode), "kiosk");
         set_str(g_status, sizeof(g_status), "kiosk_running");
+        if (*g_player_cmd) run_url_cmd(g_player_cmd, g_kiosk_url);
         save_state(); log_line("kiosk start: %s (%s)", g_kiosk_url, g_kiosk_type);
         status_json(json, sizeof(json)); send_json(fd, "200 OK", json); return;
     }
     if (!strcmp(method, "POST") && !strcmp(path, "/api/kiosk/stop")) {
+        if (*g_stop_cmd) run_cmd_bg(g_stop_cmd);
         set_str(g_status, sizeof(g_status), "stopped"); save_state(); log_line("kiosk stop");
         status_json(json, sizeof(json)); send_json(fd, "200 OK", json); return;
     }
