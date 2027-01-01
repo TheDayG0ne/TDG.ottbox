@@ -31,3 +31,11 @@ make -C platforms/appletv3/daemon host
 ## Сборка для ATV3
 
 Нужны Theos + iOS SDK/headers для armv7 AppleTV/iOS 6.1. On-screen frappliance требует BackRow/AppleTV private headers.
+
+## Переменные окружения
+
+- `TDG_UI_URL` — URL интерфейса для fullscreen-приложения (по умолчанию `http://127.0.0.1:8080/`).
+- `TDG_STATE_PATH` — путь к JSON состоянию daemon.
+- `TDG_LOG_PATH` — путь к логу daemon.
+- `TDG_REBOOT_CMD` — команда перезагрузки (по умолчанию `reboot`).
+- `TDG_WEB_ROOT` — каталог web UI.
