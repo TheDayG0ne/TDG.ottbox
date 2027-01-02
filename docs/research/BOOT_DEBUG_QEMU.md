@@ -436,3 +436,46 @@ Status: minimal init reaches userspace and runs; real firmware initramfs reaches
 ### Notes
 - Existing bring-up hacks/fixes remain (TLB VPN-mask fix, no-spi_stm bypass in fixed6, PMB/clock/clk API/calibrate_delay/initrd fallbacks, binary patches noted earlier).
 - Do not interpret the traced IDA/sysfs pattern as an IDA allocator bug; it was loop-device sysfs registration progress under slow tracing.
+
+## 2026-01-02 (continued): real initramfs "kill init" diagnosis + initrd-size fix
+
+### 1) Real initramfs contents (confirmed)
+- `src/initramfs.cpio.gz`: gzip, 537,049 bytes (`0x86159`) compressed, 1,021,440 bytes (`0xf9600`) uncompressed cpio (newc).
+- Contains proper dev nodes: `/dev/console` (5,1), `/dev/null` (1,3), `/dev/tty` (5,0), `/dev/zero` (1,5).
+- `/init` is a 77KB static SH4 ELF (`Entry 0x400100`, uClibc/static), not a script. `/init.rc` is the shell script that mounts proc/sys/devtmpfs/devpts/tmp, installs busybox applets, sets hostname/network, starts telnetd/httpd, prints banner, loops `setsid cttyhack sh` / `sh </dev/console ...`.
+- `/bin/busybox` is a static SH4 ELF (stripped), `/sbin/init -> ../bin/busybox`.
+
+### 2) Reproduction with tracing
+Command (saved trace in work tmp):
+`timeout 25 qemu/qemu-bench/qemu-src/build/qemu-system-sh4 -M vip1003g -nographic -monitor none -serial stdio -kernel tmp/vmlinux-fixed5-vpnmask -initrd src/initramfs.cpio.gz -append "console=ttyAS0,115200 earlyprintk loglevel=8 rdinit=/init" -d int,guest_errors,unimp,cpu_reset -D tmp/boot-realinit-trace.log`
+
+Serial result (same as before): reaches `Overmounted tmpfs`, `Freeing initrd memory: 2048k freed`, `Freeing unused kernel memory: 132k freed`, then `Kernel panic - not syncing: Attempted to kill init!` (no signal/backtrace printed).
+
+`-d int` trace tail (`tmp/boot-realinit-trace.log`) shows userspace `/init` executed and made syscalls (`trapa`/`expevt=0x160`, tra values 0x50/0x4c etc) at user PCs around `0x00400xxx` (uClibc startup/getuid path). Final observed event: TLB-miss exception with `pc=0x00000000 sr=0x00008001 spc=0x00400f50 ssr=0x00008000` (user mode jumped to NULL). This is consistent with userspace crashing by NULL PC (SIGSEGV) -> PID 1 killed -> panic.
+
+### 3) Initrd-size / boot-params cause (confirmed, fixed in source)
+QEMU (`hw/sh4/sti7105.c`) passes real initrd size (`initrd=02000000+00086153`) in SH boot params:
+- boot params struct written to `ram_base + 0x00010000` and to `ram_base + 0x00600000` (zero-page/empty_zero_page PA for this build).
+- struct layout matches kernel `arch/sh/include/asm/setup.h`: initrd_start @+0x10, initrd_size @+0x14, cmdline @+0x100.
+
+Kernel (`arch/sh/kernel/setup.c`) was not seeing these params and used the QEMU bring-up fallback: forced initrd at `0x02000000` size `2MB` (`0x200000`). Boot log confirms fallback triggered:
+`QEMU bring-up: forcing initrd at 0x2000000 size 0x200000`
+
+Impact: kernel reserved/read 2MB while actual gzip initrd is 0x86153 bytes; extra RAM after gzip was treated as initrd tail. For gzip this is risky (trailing garbage after gzip member). For uncompressed cpio trailing zeros are harmless, but size is still wrong.
+
+Fix applied in source:
+- `arch/sh/kernel/setup.c`: print PARAM initrd values; fallback to boot params blob at PA `__MEMORY_START+0x10000` (r2d-style location QEMU already writes) when PARAM empty; use actual size/start from boot params; keep 2MB fallback only as last resort. Also fallback command line from boot params@0x10000 and append `rdinit=/init` if missing.
+- `drivers/serial/stm-asc.c`: replaced unavailable `pr_warn()` with `printk(KERN_WARNING ...)` (build blocker found during rebuild).
+
+### 4) Is initrd-size the "kill init" cause?
+Tested with uncompressed real cpio (`tmp/initramfs.cpio`, exact 1,021,440 bytes, extracted from same gzip) on old `tmp/vmlinux-fixed5-vpnmask`: same `Attempted to kill init!` panic. So wrong 2MB size/garbage was **not** the direct cause of this crash.
+
+Also tested bypassing vendor `/init`: `rdinit=/bin/sh` (busybox from real initramfs) on same kernel/initrd -> same panic. Vendor `/init` and vendor busybox both crash.
+
+Control: minimal raw SH4 asm init (`bra .; nop`, `tmp/loop-p-dev.cpio`) executes in userspace (PC stable at entry, no panic). A nostdlib SH4 test init (no uClibc crt) also runs without panic (no console output observed via naive trapa write; needs syscall-ABI/output follow-up), while a uClibc-crt SH4 test binary (`-m4-nofpu` too) panics as "kill init".
+
+### 5) Current diagnosis / status
+- **Cause of kill-init (most likely):** incompatibility of real initramfs userspace binaries (uClibc static, vendor toolchain ABI/startup expectations) with this kernel/QEMU environment; crash manifests as NULL PC jump in userspace after early syscalls. Not caused by missing `/dev/console` node in cpio (node present) and not fixed by correct initrd size.
+- **Fixed:** initrd-size/cmdline boot-param fallback in `setup.c`; stm-asc `pr_warn` build blocker.
+- **Not finished in this session:** kernel relink was attempted but `sh4-motorola-linux-uclibc` ld segfaulted twice during `vmlinux` link (incremental rebuild; objects compiled, link stage crashed) - rebuilt vmlinux not produced yet. Need retry link/build in clean env or debug toolchain segfault.
+- **Next steps:** (a) retry kernel link to get image with initrd-size fix; (b) determine why uClibc crt binaries fault (check SH syscall ABI/trapa vector expectations, TLS/gBR setup, FPU lazy handling under QEMU, `PERSONALITY`/`PT_GNU_STACK`/MMU fault path on return to userspace); (c) try booting real initramfs with a known-good nostdlib launcher that opens ttyAS0 and execs a compatible shell/busybox built for this exact ABI; (d) if busybox incompatible, rebuild busybox from `src/busybox-1.36.1` with matching toolchain/ABI and test.
