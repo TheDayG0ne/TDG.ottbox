@@ -380,3 +380,59 @@ This matches the older note "execve blocker" but differs from "Major breakthroug
 - `/init` handoff: reached (kernel_execve called), but crashes before stable userspace due to DTLB violation in `load_elf_binary/__copy_user`.
 - Baud/ASC div-by-zero blocker: fixed in `tmp/vmlinux-fixed4`.
 - `tmp/vmlinux-fixed3`: still has baud div-by-zero + execve/TLB blocker.
+## 2026-01-02 follow-up: fixed5/fixed6 + minimal /init reaches userspace
+
+### Reproduction setup (work tmp, no /tmp)
+- QEMU (patched qemu-bench): `qemu/qemu-bench/qemu-src/build/qemu-system-sh4 -M vip1003g`
+- Kernel fixed5: `tmp/vmlinux-fixed5-vpnmask` (fixed4 + binary VPN mask fix in `__update_tlb`)
+- Kernel fixed6: `tmp/vmlinux-fixed6-nospistm` (fixed5 + temporary bypass `spi_stm_probe -> return 0`)
+- Initrd (minimal): `tmp/loop-p-dev.cpio` (SVR4 cpio, `/init` = SH4 static ELF busy loop `bra .; nop`, has `/dev/console`)
+- Real initramfs: `src/initramfs.cpio.gz` (537KB gzip, 1,021,440 bytes uncompressed, single-member gzip)
+
+### Symptom seen under trace (`-d exec,nochain`)
+`fixed5` and `fixed6` appeared to "hang" in a sysfs/IDA allocation cycle:
+- trace tail loop: `sysfs_new_dirent -> ida_get_new_above -> idr_get_empty_slot/find_next_bit/find_next_zero_bit -> ... -> sysfs_new_dirent` repeating.
+- example (fixed6, `tmp/qemu-trace-fixed6-exec.log`): `register_disk`/`kobject_add`/`sysfs_create_dir`/`create_dir` path keeps repeating; trace ends at `sysfs_new_dirent` / `ida_get_new_above`.
+
+### Root cause (diagnosed)
+Not an IDA/IDR bug and not an infinite IDA retry. The IDA call completes normally (returns a new ino; no `ida_pre_get`/`-EAGAIN` retry loop observed). The outer loop is **`loop_init()`** (`drivers/block/loop.c`, `module_init`) registering loop devices:
+- with default `max_loop` unset, `loop_init()` uses `nr = 8` and does `list_for_each_entry(lo, &loop_devices, lo_list) add_disk(lo->lo_disk);`
+- each `add_disk()/register_disk()` creates kobjects/sysfs dirs and emits uevents, which allocates sysfs inodes via IDA.
+- under QEMU `-d exec,nochain` this is extremely slow, so boot appears stuck around/after loop/ASC init and never reaches `Freeing unused kernel memory` before timeout.
+
+Evidence:
+- `grep` on `tmp/qemu-trace-fixed6-exec.log` shows repeated `register_disk` entries and call chain `loop_init -> add_disk -> register_disk -> kobject_create_and_add -> sysfs_create_dir -> ...`.
+- boot log for same traced run (`tmp/boot-fixed6-exec.log`) ends at `stm-asc.1 ... is a stm-asc` (no `loop: module loaded`, no `Freeing unused kernel memory`).
+- without trace, boot reaches userspace.
+
+### Minimal bring-up workaround
+Pass `max_loop=1` on kernel cmdline (built-in `__setup("max_loop=", ...)` in `loop.c`):
+`... rdinit=/init max_loop=1`
+This reduces loop device registration overhead and makes trace/debug runs reach handoff quickly. (Alternative: change default in kernel source; not required once understood.)
+
+### Proof: minimal `/init` executes in userspace (fixed5)
+Command:
+`timeout 60 qemu/qemu-bench/qemu-src/build/qemu-system-sh4 -M vip1003g -nographic -monitor none -serial file:tmp/boot-fixed5-maxloop1-trace.log -d exec,nochain -D tmp/qemu-trace-fixed5-maxloop1.log -kernel tmp/vmlinux-fixed5-vpnmask -initrd tmp/loop-p-dev.cpio -append "console=ttyAS0,115200 earlyprintk loglevel=8 rdinit=/init max_loop=1"`
+
+Result:
+- serial log reaches: `Freeing initrd memory: 2048k freed` ... `Freeing unused kernel memory: 132k freed` (no reboot, no kernel panic).
+- exec trace tail shows stable userspace PC: `[00000000/0000000000400074/00008000/ff000200]` repeated (`grep` count 3844934 for `00400074`).
+- `00400074` matches init ELF entry (`tmp/loop-p-dev.cpio` -> `/init`, SH4 static ELF, entry `0x400074`, `bra .; nop`).
+
+Monitor check (no-trace run, fixed6/fixed5) also shows `pc=0x00400074 sr=0x00008000` (user mode), stable.
+
+### Real initramfs attempt (`src/initramfs.cpio.gz`)
+Command:
+`timeout 25 ... -kernel tmp/vmlinux-fixed5-vpnmask -initrd src/initramfs.cpio.gz -append "console=ttyAS0,115200 earlyprintk loglevel=8 rdinit=/init max_loop=1"`
+
+Result:
+- QEMU boot params: `initrd=02000000+00086153` (actual file size). Kernel log still reports `initrd_start=82000000 end=82200000` (2MB) due QEMU/kernel bring-up hardcoded 2MB initrd fallback.
+- Unpacks and boots to: `Overmounted tmpfs`, `Freeing initrd memory: 2048k freed`, `Freeing unused kernel memory: 132k freed`.
+- Then: `Kernel panic - not syncing: Attempted to kill init!` (no userspace console output / no signal backtrace in log).
+- Real `/init` is a 77KB static SH4 ELF (`Entry point 0x400100`) from `src/initramfs.cpio.gz`.
+
+Status: minimal init reaches userspace and runs; real firmware initramfs reaches kernel handoff but init is killed (needs follow-up: capture signal/fault cause, check ttyAS0 console open path for real init, verify 2MB initrd-size hack vs actual gzip size).
+
+### Notes
+- Existing bring-up hacks/fixes remain (TLB VPN-mask fix, no-spi_stm bypass in fixed6, PMB/clock/clk API/calibrate_delay/initrd fallbacks, binary patches noted earlier).
+- Do not interpret the traced IDA/sysfs pattern as an IDA allocator bug; it was loop-device sysfs registration progress under slow tracing.
