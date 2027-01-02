@@ -553,3 +553,15 @@ Artifacts (work tmp):
 - `tmp/trace-nulljump-int.log` (int/guest_errors, original NULL jump)
 - `tmp/trace-late2.log` (late in_asm+cpu,int trace, stale memcpy epilogue evidence)
 - `tmp/boot-after-fix4.log`, `tmp/trace-after-fix4.log` (post-fix run, reaches userspace, new DTLB-violation loop)
+
+## DTLB duplicate-VPN loop fix (2026-01-02)
+
+Symptom after ASID soft-TLB fix: kernel reached `Freeing unused kernel memory: 132k freed`, then userspace looped forever on `dtlb_violation_write` (no ttyAS0 output).
+
+- Fault: `pc=0x004441b2 tea=0x004b8104 asid=0xd` repeating (`tmp/trace-after-fix4.log`, 280 dtlb_violation_write total, tight loop at tail).
+- Root cause: stale duplicate UTLB entry with malformed VPN low bit (`utlb[5] vpn=12e1 pr=2 d=1`) coexisted with correct RW entry (`utlb[26] vpn=12e0 pr=3 d=1`) for same 4K page. `find_tlb_entry()` masked by size (both matched), multiple-hit tolerance kept first (stale) entry; `cpu_load_tlb()` dedup missed it because it compared raw VPNs.
+- Fix (`target/sh4/helper.c`, cumulative patch `vip19x3-qemu-sh4-mmu-bringup.patch`): normalize VPN by page size on `ldtlb` and invalidate duplicates by normalized page base + ASID/shared.
+
+Evidence after rebuild (`tmp/trace-fix5-int.log`, same kernel/initrd/cmdline): 125 `dtlb_violation_write` total, no loop; tail shows userspace `trapa` syscalls (`r3=4 write`, `r3=5 open`, busybox/init). Boot remains alive past `Freeing unused kernel memory`.
+
+Remaining blocker: real vendor `/init` executes (syscalls observed) but produces no visible ttyAS0 output yet; needs console/tty/userspace environment debug (separate from DTLB fault).
