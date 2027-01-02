@@ -479,3 +479,77 @@ Control: minimal raw SH4 asm init (`bra .; nop`, `tmp/loop-p-dev.cpio`) executes
 - **Fixed:** initrd-size/cmdline boot-param fallback in `setup.c`; stm-asc `pr_warn` build blocker.
 - **Not finished in this session:** kernel relink was attempted but `sh4-motorola-linux-uclibc` ld segfaulted twice during `vmlinux` link (incremental rebuild; objects compiled, link stage crashed) - rebuilt vmlinux not produced yet. Need retry link/build in clean env or debug toolchain segfault.
 - **Next steps:** (a) retry kernel link to get image with initrd-size fix; (b) determine why uClibc crt binaries fault (check SH syscall ABI/trapa vector expectations, TLS/gBR setup, FPU lazy handling under QEMU, `PERSONALITY`/`PT_GNU_STACK`/MMU fault path on return to userspace); (c) try booting real initramfs with a known-good nostdlib launcher that opens ttyAS0 and execs a compatible shell/busybox built for this exact ABI; (d) if busybox incompatible, rebuild busybox from `src/busybox-1.36.1` with matching toolchain/ABI and test.
+
+## 2026-01-02 follow-up: relink with source fixes + NULL-jump root cause (fixed in QEMU)
+
+### 1) Relinked vmlinux with current source fixes
+
+`make vmlinux` segfaults at post-link/symvers stage in this env, but manual ld works with:
+
+```bash
+export LD_LIBRARY_PATH=/home/thedayg0ne/vip1003g_work/tmp/zlib_extract/usr/lib/i386-linux-gnu
+cd /home/thedayg0ne/vip1003g_work/src/kernel-vip19x3/linux-sh4-2.6.32.59_stm24_0211
+/home/thedayg0ne/vip1003g_work/sdk/toolchain/st40/2.1.2.1/bin/sh4-motorola-linux-uclibc-ld \
+  -EL -e _stext --defsym jiffies=jiffies_64 --oformat elf32-sh-linux --build-id -o vmlinux \
+  -T arch/sh/kernel/vmlinux.lds arch/sh/kernel/init_task.o arch/sh/kernel/head_32.o init/built-in.o \
+  --start-group usr/built-in.o arch/sh/kernel/built-in.o arch/sh/mm/built-in.o arch/sh/boards/built-in.o \
+  arch/sh/boards/mach-vip/built-in.o arch/sh/boards/mach-vip19x3/built-in.o kernel/built-in.o mm/built-in.o \
+  fs/built-in.o ipc/built-in.o security/built-in.o crypto/built-in.o block/built-in.o arch/sh/lib/lib.a \
+  lib/lib.a arch/sh/lib/built-in.o lib/built-in.o drivers/built-in.o sound/built-in.o firmware/built-in.o \
+  arch/sh/drivers/built-in.o net/built-in.o --end-group .tmp_vmlinux.mod.o
+```
+
+Result: `vmlinux` relinked (includes current source fixes: setup.c initrd-size/cmdline boot-param fallback, bootmem `start<end` guard, stm-asc pr_warn->printk). Binary bring-up patches (stm_pad_claim/init_jffs2_fs/stm_afm_nand_init/movca.l) still need to be applied to a freshly relinked image via `scripts/patch-vip19x3-vmlinux-bringup.py`.
+
+### 2) Real initramfs NULL-jump diagnosis (evidence)
+
+Run (trace to file, serial to file):
+
+```bash
+timeout 25 qemu/qemu-bench/qemu-src/build/qemu-system-sh4 -M vip1003g -nographic -monitor none \
+  -serial file:tmp/boot-nulljump-int.log \
+  -kernel tmp/vmlinux-fixed5-vpnmask -initrd src/initramfs.cpio.gz \
+  -append "console=ttyAS0,115200 earlyprintk loglevel=8 rdinit=/init max_loop=1" \
+  -d int,guest_errors -D tmp/trace-nulljump-int.log
+```
+
+Observed sequence in `tmp/trace-nulljump-int.log`:
+- `/init` (real initramfs, static SH4 uClibc ELF, entry 0x400100) executes in user mode.
+- syscalls seen: `r3=0x2d` (brk) x2, then `r3=0xaf` (rt_sigprocmask), then `r3=0x0b` (execve) at `pc=0x004002a6 pr=0x004001fc` with `r4=0x00401c28 -> "/bin/sh"`.
+- kernel handles execve (`load_elf_binary` copy_user dtlb misses), returns to userspace for busybox.
+- final fault: `exception 0x040 [tlb_miss] pc=0x00000000 sr=0x00008001 pr=0x00000000 spc(stale)=0x00400f50 ssr=0x00008000 r15=0x7bb66e9c` (TEA=0).
+
+Late in_asm+cpu trace (`tmp/trace-late2.log`) captured the actual instruction stream at return-to-user:
+- `pc=0x00400f50` executes init's old memcpy epilogue (`mov.l @r15+,r10; cmp/eq r4,r0; bf.s 0x400f5a; mov.l @r15+,r9; rts; mov.l @r15+,r8`) instead of busybox entry (`mov #0,r14; mov.l @r15+,r5; ...`, busybox ELF entry=0x400f50).
+- registers at 0x400f50 were fresh-execve state (`r0-r7,r9-r14,pr=0`, `r15=0x7bb66e90` user stack), so memcpy epilogue popped stack words then `rts` to `PR=0` -> fetch at 0x00000000.
+
+### 3) Root cause
+
+Stale QEMU soft-TLB translation survived across execve ASID switch:
+
+- STi7105 CCN/MMU stub (`hw/sh4/sti7105.c`) proxied PTEH/PTEL/TTB/TEA/MMUCR/PTEA but did not flush QEMU soft-TLB on ASID changes (and did not proxy PTEAEX at 0x7C).
+- Kernel switched mm/ASID during execve (PTEH ASID 01 -> 02). SH4 UTLB entries are ASID-tagged, but QEMU soft-TLB is not SH4-ASID-aware.
+- Soft-TLB kept old VA->PA translations for `/init` text pages (vpn 0x1000/0x1004, ASID 01) and was reused after ASID switch, so busybox entry VA 0x00400f50 fetched old init physical page/code.
+- This manifested as "jump to NULL after syscall/return path" because stale memcpy epilogue executed on busybox's fresh stack and returned to PR=0.
+
+### 4) QEMU fix (local, rebuilt)
+
+Patched qemu-bench (`qemu/qemu-bench/qemu-src`):
+- `hw/sh4/sti7105.c`: proxy PTEAEX (CCN 0x7C); on MMUCR TI invalidate SH4 TLB; on PTEH/PTEAEX ASID change flush QEMU soft-TLB (avoid intermediate PTEH-VPN-only step in PTEAEX mode).
+- `target/sh4/helper.c`: use effective ASID (PTEAEX fallback when PTEH ASID is 0); dedupe same-VPN/ASID UTLB entries in `cpu_load_tlb()`; tolerate duplicate-match during bring-up (log, keep first match).
+- `target/sh4/cpu.h`: add `pteaex` to `CPUSH4State` and `cpu_mmu_asid()` helper.
+
+Patch saved: `docs/research/vip19x3-qemu-sh4-asid-softtlb-flush.patch`.
+
+Rebuilt: `ninja -C qemu/qemu-bench/qemu-src/build -j4 qemu-system-sh4`.
+
+### 5) Result after fix / remaining blocker
+
+After the ASID soft-TLB flush fix, the original NULL-jump (`pc=0` after memcpy epilogue / stale text page) no longer reproduces. Real initramfs now progresses past "Freeing unused kernel memory" and stays alive (no "Attempted to kill init!" panic, no immediate reboot loop).
+
+New blocker (separate): busybox userspace enters a repeating `dtlb_violation_write` loop (same PC/VA, e.g. `pc=0x004441b2 tea=0x004b8104 asid=0xd` with RO UTLB entry), so no visible shell prompt/output on ttyAS0 yet. This needs follow-up in QEMU SH4 DTLB write-permission/COW handling (or kernel fault-path interaction).
+
+Artifacts (work tmp):
+- `tmp/trace-nulljump-int.log` (int/guest_errors, original NULL jump)
+- `tmp/trace-late2.log` (late in_asm+cpu,int trace, stale memcpy epilogue evidence)
+- `tmp/boot-after-fix4.log`, `tmp/trace-after-fix4.log` (post-fix run, reaches userspace, new DTLB-violation loop)

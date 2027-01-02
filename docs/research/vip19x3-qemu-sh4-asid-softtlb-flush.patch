@@ -1,0 +1,171 @@
+diff --git a/target/sh4/cpu.h b/target/sh4/cpu.h
+index b075901..149ef3d 100644
+--- a/target/sh4/cpu.h
++++ b/target/sh4/cpu.h
+@@ -130,6 +130,7 @@ typedef struct tlb_t {
+ enum sh_features {
+     SH_FEATURE_SH4A = 1,
+     SH_FEATURE_BCR3_AND_BCR4 = 2,
++    SH_FEATURE_ST40_300 = 4,
+ };
+ 
+ typedef struct memory_content {
+@@ -179,6 +180,7 @@ typedef struct CPUArchState {
+     uint32_t pteh;              /* page table entry high register */
+     uint32_t ptel;              /* page table entry low register */
+     uint32_t ptea;              /* page table entry assistance register */
++    uint32_t pteaex;            /* page table entry ASID extension (SH-X3) */
+     uint32_t ttb;               /* translation table base register */
+     uint32_t tea;               /* TLB exception address register */
+     uint32_t tra;               /* TRAPA exception register */
+@@ -305,6 +307,15 @@ static inline int cpu_mmucr_urc (uint32_t mmucr)
+ #define PTEH_ASID_SIZE (1 << PTEH_ASID_BITS)
+ #define PTEH_ASID_MASK (PTEH_ASID_SIZE - 1)
+ #define cpu_pteh_asid(pteh) ((pteh) & PTEH_ASID_MASK)
++/* SH-X3 PTEAEX: ASID lives in PTEAEX while PTEH carries VPN only. */
++static inline uint8_t cpu_mmu_asid(const CPUSH4State *env)
++{
++    uint8_t asid = (uint8_t)cpu_pteh_asid(env->pteh);
++    if (asid == 0) {
++        asid = (uint8_t)(env->pteaex & PTEH_ASID_MASK);
++    }
++    return asid;
++}
+ #define PTEH_VPN_BITS (22)
+ #define PTEH_VPN_OFFSET (10)
+ #define PTEH_VPN_SIZE (1 << PTEH_VPN_BITS)
+diff --git a/target/sh4/helper.c b/target/sh4/helper.c
+index 5d62956..ae5cbc7 100644
+--- a/target/sh4/helper.c
++++ b/target/sh4/helper.c
+@@ -142,6 +142,9 @@ void superh_cpu_do_interrupt(CPUState *cs)
+         qemu_log("exception 0x%03x [%s] raised\n",
+                   irq_vector, expname);
+         log_cpu_state(cs, 0);
++        qemu_log("mmu: mmucr=%08x pteh=%08x ptel=%08x ptea=%08x ttb=%08x tea=%08x tra=%08x expevt=%08x intevt=%08x\n",
++                 env->mmucr, env->pteh, env->ptel, env->ptea, env->ttb,
++                 env->tea, env->tra, env->expevt, env->intevt);
+     }
+ 
+     env->ssr = cpu_read_sr(env);
+@@ -243,7 +246,7 @@ static int find_tlb_entry(CPUSH4State *env, vaddr address,
+     uint8_t asid;
+     int i;
+ 
+-    asid = env->pteh & 0xff;
++    asid = cpu_mmu_asid(env);
+ 
+     for (i = 0; i < nbtlb; i++) {
+         if (!entries[i].v)
+@@ -253,8 +256,15 @@ static int find_tlb_entry(CPUSH4State *env, vaddr address,
+         start = (entries[i].vpn << 10) & ~(entries[i].size - 1);
+         end = start + entries[i].size - 1;
+         if (address >= start && address <= end) { /* Match */
+-            if (match != MMU_DTLB_MISS)
+-                return MMU_DTLB_MULTIPLE; /* Multiple match */
++            if (match != MMU_DTLB_MISS) {
++                /* Bring-up tolerance: duplicate SH4 UTLB entries can appear
++                 * when soft-TLB is flushed on ASID changes. Real HW would raise
++                 * a multiple-hit exception (0x140). */
++                qemu_log_mask(CPU_LOG_MMU,
++                              "tlb_multiple: addr=%08x keep=%d dup=%d asid=%02x\n",
++                              (uint32_t)address, match, i, asid);
++                continue;
++            }
+             match = i;
+         }
+     }
+@@ -315,11 +325,18 @@ static int find_itlb_entry(CPUSH4State *env, vaddr address,
+    Return entry, MMU_DTLB_MISS, MMU_DTLB_MULTIPLE */
+ static int find_utlb_entry(CPUSH4State *env, vaddr address, int use_asid)
+ {
+-    /* per utlb access */
+-    increment_urc(env);
++    int e = find_tlb_entry(env, address, env->utlb, UTLB_SIZE, use_asid);
+ 
+-    /* Return entry */
+-    return find_tlb_entry(env, address, env->utlb, UTLB_SIZE, use_asid);
++    /* URC is incremented on UTLB miss (SH4 hardware behavior), not on every
++     * UTLB access/hit/violation. Incrementing on hits caused the ldtlb that
++     * services a protection-violation fixup to write a different UTLB slot
++     * than the original miss, leaving a stale duplicate entry and triggering
++     * a data TLB multiple hit (EXPEVT 0x140). */
++    if (e == MMU_DTLB_MISS) {
++        increment_urc(env);
++    }
++
++    return e;
+ }
+ 
+ /* Match address against MMU
+@@ -393,6 +410,34 @@ static int get_mmu_address(CPUSH4State *env, hwaddr *physical,
+         *physical = ((matching->ppn << 10) & ~(matching->size - 1))
+                     | (address & (matching->size - 1));
+     }
++    if (n == MMU_DTLB_VIOLATION_WRITE || n == MMU_DTLB_MULTIPLE || n == MMU_DTLB_INITIAL_WRITE) {
++        if (qemu_loglevel_mask(CPU_LOG_INT)) {
++            qemu_log("mmu_check: addr=%08x access=%d n=%d match=%p vpn=%x ppn=%x size=%x v=%d pr=%d d=%d sh=%d asid=%x\n",
++                     (uint32_t)address, access_type, n, matching,
++                     matching ? matching->vpn : 0,
++                     matching ? matching->ppn : 0,
++                     matching ? matching->size : 0,
++                     matching ? matching->v : 0,
++                     matching ? matching->pr : 0,
++                     matching ? matching->d : 0,
++                     matching ? matching->sh : 0,
++                     matching ? matching->asid : 0);
++            /* dump UTLB entries matching this vpn/asid */
++            {
++                int i;
++                for (i = 0; i < UTLB_SIZE; i++) {
++                    tlb_t *e = &env->utlb[i];
++                    if (!e->v) continue;
++                    vaddr start = (e->vpn << 10) & ~(e->size - 1);
++                    vaddr end = start + e->size - 1;
++                    if ((uint32_t)address >= start && (uint32_t)address <= end) {
++                        qemu_log("  utlb[%d]: vpn=%x ppn=%x size=%x v=%d pr=%d d=%d sh=%d asid=%x sz=%d tc=%d sa=%d\n",
++                                 i, e->vpn, e->ppn, e->size, e->v, e->pr, e->d, e->sh, e->asid, e->sz, e->tc, e->sa);
++                    }
++                }
++            }
++        }
++    }
+     return n;
+ }
+ 
+@@ -461,7 +506,7 @@ void cpu_load_tlb(CPUSH4State * env)
+     }
+ 
+     /* Take values into cpu status from registers. */
+-    entry->asid = (uint8_t)cpu_pteh_asid(env->pteh);
++    entry->asid = cpu_mmu_asid(env);
+     entry->vpn  = cpu_pteh_vpn(env->pteh);
+     entry->v    = (uint8_t)cpu_ptel_v(env->ptel);
+     entry->ppn  = cpu_ptel_ppn(env->ptel);
+@@ -490,6 +535,26 @@ void cpu_load_tlb(CPUSH4State * env)
+     entry->wt   = (uint8_t)cpu_ptel_wt(env->ptel);
+     entry->sa   = (uint8_t)cpu_ptea_sa(env->ptea);
+     entry->tc   = (uint8_t)cpu_ptea_tc(env->ptea);
++
++    /* Avoid multiple TLB hits: invalidate stale duplicate UTLB entries. */
++    for (int i = 0; i < UTLB_SIZE; i++) {
++        tlb_t *e2 = &env->utlb[i];
++        if (e2 == entry || !e2->v)
++            continue;
++        if (e2->vpn == entry->vpn && e2->sh == entry->sh &&
++            (e2->sh || e2->asid == entry->asid)) {
++            e2->v = 0;
++        }
++    }
++
++    if (qemu_loglevel_mask(CPU_LOG_INT)) {
++        uint32_t vpn = entry->vpn;
++        if ((vpn >= 0x1eeb50 && vpn <= 0x1eeb70) || (env->tea >= 0x7bad8000 && env->tea <= 0x7bad9fff)) {
++            qemu_log("ldtlb: urc=%d vpn=%x asid=%x ppn=%x sz=%d pr=%d d=%d v=%d pteh=%08x ptel=%08x tea=%08x pc=%08x\n",
++                     n, entry->vpn, entry->asid, entry->ppn, entry->sz, entry->pr, entry->d, entry->v,
++                     env->pteh, env->ptel, env->tea, env->pc);
++        }
++    }
+ }
+ 
+  void cpu_sh4_invalidate_tlb(CPUSH4State *s)
