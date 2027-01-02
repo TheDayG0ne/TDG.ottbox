@@ -301,3 +301,82 @@ SH4 is little-endian in this build; patch bytes must be encoded as little-endian
 **Build gotchas (local):**
 - SH toolchain binaries are 32-bit and needed `libz.so.1` (`LD_LIBRARY_PATH=.../tmp/zlib32/usr/lib/i386-linux-gnu`).
 - `make vmlinux` segfaulted after `SYMHASH vmlinux` / link stage in this environment, but `vmlinux`+`System.map` were produced.
+
+## 2027-01-02 follow-up: reboot loop after "Freeing unused kernel memory" (init handoff)
+
+### Symptom
+
+With `tmp/vmlinux-fixed3` + `tmp/loop-p-dev.cpio` (`/init` = minimal SH4 static loop ELF, contains `/dev/console`), the kernel reaches:
+
+- `console [ttyAS0] enabled`
+- `Unpacking initramfs... initrd_start=82000000 end=82200000 first=30 37 30 37`
+- `Overmounted tmpfs` / `Freeing initrd memory: 2048k freed`
+- `Freeing unused kernel memory: 132k freed`
+
+Then it immediately resets and reboots in a loop (no panic/oops text on serial). Same with/without `initrd` size forcing visible in boot params (`INITRD_START/SIZE` are zero in boot params, but `setup.c` QEMU bring-up hack forces 2MB at 0x02000000 and kernel reports `initrd_start=82000000 end=82200000`).
+
+Command (serial visible, trace to file):
+
+```bash
+timeout 10 /home/thedayg0ne/vip1003g_work/qemu/qemu-bench/qemu-src/build/qemu-system-sh4 \
+  -M vip1003g -nographic -monitor none -serial stdio \
+  -kernel /home/thedayg0ne/vip1003g_work/tmp/vmlinux-fixed3 \
+  -initrd /home/thedayg0ne/vip1003g_work/tmp/loop-p-dev.cpio \
+  -append "console=ttyAS0,115200 rdinit=/init sh_mv=vip19x3 loglevel=7" \
+  -d guest_errors,unimp,int -D /home/thedayg0ne/vip1003g_work/tmp/qemu-trace2.log
+```
+
+### Initramfs contents (confirmed)
+
+`loop-p-dev.cpio` (SVR4 cpio, 2MB padded): `init`, `dev/console`, `dev/null`.
+`init` is SH4 ELF32 LSB static, GCC (STMicroelectronics/Linux Base) 4.3.4, tiny loop:
+
+```asm
+bra .
+nop
+```
+
+So init cannot exit; a reboot loop means kernel/QEMU crash/reset during/around exec handoff.
+
+### Root cause found (first blocker): divide-by-zero in ASC baud setup
+
+`qemu-trace2.log` (`-d guest_errors,unimp,int`) shows repeating:
+
+- `exception 0x0e0 [addr_error]` at `pc=0x80721aba` (`__udivsi3_i4i` / `div_le128_2+0x2`), `pr=0x807556ca` (`asc_set_baud+0x4a`)
+- same addr_error again from `pr=0x80751b62` (`uart_update_timeout+0x42`)
+- then TLB/trapa/copy_user exceptions and reset loop
+
+Registers at fault: `r4=0`/`r5=0` (from `asc_set_baud` path) and `r4=0x00027100`/divisor 0 (from `uart_update_timeout` path). `asc_set_baud()` computes divisor from baud/rate; with missing clock (`clk_get_rate` -> 0 in bring-up) and/or baud 0 this divides by zero. The SH software division routine triggers `addr_error`, exception handling collapses, QEMU resets.
+
+Relevant source: `drivers/serial/stm-asc.c` (`asc_set_baud`, `asc_set_termios_cflag` calls `uart_update_timeout` unconditionally).
+
+### Fix applied (binary, local)
+
+Patched `tmp/vmlinux-fixed3` -> `tmp/vmlinux-fixed4` (SH4 little-endian):
+
+- `asc_set_baud` @ `0x80755680`: `mov #0,r0; rts; nop` (skip baud programming; QEMU ASC stub ignores baud)
+- `uart_update_timeout` @ `0x80751b20`: `rts; nop; nop` (skip divide-by-zero path)
+
+This removes the `asc_set_baud/__udivsi3` addr_error crash.
+
+### Next blocker (still present after baud fix)
+
+After the baud fix, reboot loop remains (30 boots / 15s). New trace (`qemu-trace4.log`) shows no addr_error/illegal insn; instead repeating cycle:
+
+- `0x040 tlb_miss` at `cmpxchg_futex_value_locked+0x4a` (`0x8063b22a`)
+- `0x160 trapa` at `kernel_execve+0x4` (`0x80605864`, `r0=0xb` = execve), caller `init_post+0xec`
+- `0x060 dtlb_miss_write` at `__copy_user+0x54` (`0x80721190`) from `load_elf_binary+0xe22` (`0x806bf322`), writing 3 bytes to user VA `0x7bad8fa5`
+- `0x0c0 dtlb_violation_write` at same `__copy_user` PC (same VA)
+- `0x140` exception, then boot resets
+
+Interpretation: kernel reaches `kernel_execve` for `/init` and enters `load_elf_binary`; `__copy_user` faults while copying argv/env strings to user stack. First fault is TLB miss (expected), but retry becomes DTLB protection violation (write). This indicates TLB/MMU state/permissions are wrong for that user page (or QEMU TLB refill/emulation mismatch). No "Attempted to kill init!" is printed because the fault escalates into reset/double-fault behavior.
+
+This matches the older note "execve blocker" but differs from "Major breakthrough: userspace executes" (which required CCN proxy fix in QEMU). Current QEMU source has CCN proxy code in `hw/sh4/sti7105.c` (proxies PTEH/PTEL/TTB/TEA/MMUCR/TRA/EXPEVT/INTEVT/PTEA, hardcodes PVR/CVR/PRR); rebuild was recent (`qemu-system-sh4` mtime Jan 2 05:07). Needs focused MMU/TLB debug (QEMU `-d cpu,int,guest_errors` around execve, or gdbstub) to see PTEL/PR/D-bit installed by kernel TLB miss handler.
+
+### Status
+
+- Serial console: `ttyAS0` enabled, output visible.
+- Initramfs unpack: OK.
+- `/init` handoff: reached (kernel_execve called), but crashes before stable userspace due to DTLB violation in `load_elf_binary/__copy_user`.
+- Baud/ASC div-by-zero blocker: fixed in `tmp/vmlinux-fixed4`.
+- `tmp/vmlinux-fixed3`: still has baud div-by-zero + execve/TLB blocker.
